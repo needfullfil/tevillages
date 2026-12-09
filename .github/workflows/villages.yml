@@ -295,54 +295,23 @@ jobs:
             );
           }
 
-          // Detect duplicate records and folder collisions.
-          const uniqueVillages = new Map();
-
-          for (const village of selectedRecords) {
+          // Process every selected village record.
+          // No duplicate-name skipping or folder-collision detection.
+          const villageJobs = selectedRecords.map(village => {
             const folder = makeFolderName(
               String(village.n).trim(),
               String(village.p).trim()
             );
 
-            const signature = JSON.stringify({
-              n: village.n,
-              p: village.p,
-              d: village.d,
-              m: village.m,
-              t: village.t,
-              l: village.l
-            });
-
-            if (uniqueVillages.has(folder)) {
-              const previous = uniqueVillages.get(folder);
-
-              if (previous.signature !== signature) {
-                throw new Error(
-                  `Folder collision: "${folder}" represents different villages.`
-                );
-              }
-
-              console.log(
-                `Duplicate village skipped: ${village.n}, ID ${village.i}`
-              );
-
-              continue;
-            }
-
-            uniqueVillages.set(folder, {
-              village,
-              signature
-            });
-          }
-
-          const villageJobs = [...uniqueVillages.entries()];
+            return [folder, { village }];
+          });
 
           console.log("========================================");
           console.log("VIDHWAAN TELANGANA VILLAGE GENERATION");
           console.log("========================================");
           console.log(`Database records: ${villages.length}`);
           console.log(`Selected records: ${selectedRecords.length}`);
-          console.log(`Unique village apps: ${villageJobs.length}`);
+          console.log(`Village apps to generate: ${villageJobs.length}`);
 
           selectors.forEach(selector => {
             console.log(
