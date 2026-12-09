@@ -1,14 +1,18 @@
 
-name: Protect Frontend
+name: Protect Generated Village Apps
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - protection-list.json
 
 permissions:
   contents: write
 
 concurrency:
-  group: protect-frontend
+  group: vidhwaan-village-protection
   cancel-in-progress: false
 
 jobs:
@@ -19,100 +23,253 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
+          token: ${{ secrets.WORKFLOW_TOKEN }}
+
+      - name: Verify Protection Manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ ! -f protection-list.json ]; then
+            echo "ERROR: protection-list.json not found."
+            exit 1
+          fi
+
+          node <<'NODE'
+          const fs = require("fs");
+
+          const manifest = JSON.parse(
+            fs.readFileSync("protection-list.json", "utf8")
+          );
+
+          if (
+            !manifest ||
+            !Array.isArray(manifest.files) ||
+            manifest.files.length === 0
+          ) {
+            throw new Error(
+              "Protection manifest must contain a non-empty files array."
+            );
+          }
+
+          const allowedFiles = new Set([
+            "index.html",
+            "market.html",
+            "manifest.json",
+            "sw.js",
+            "apps.json"
+          ]);
+
+          const unique = new Set();
+
+          for (const file of manifest.files) {
+            if (
+              typeof file !== "string" ||
+              !file.trim() ||
+              file.startsWith("/") ||
+              file.includes("\\")
+            ) {
+              throw new Error(`Invalid path: ${file}`);
+            }
+
+            const parts = file.split("/");
+
+            if (
+              parts.length !== 2 ||
+              parts.some(part =>
+                !part ||
+                part === "." ||
+                part === ".." ||
+                part.startsWith(".")
+              )
+            ) {
+              throw new Error(
+                `Invalid village output path: ${file}`
+              );
+            }
+
+            const filename = parts[1];
+
+            if (!allowedFiles.has(filename)) {
+              throw new Error(
+                `Unsupported protection target: ${file}`
+              );
+            }
+
+            if (unique.has(file)) {
+              throw new Error(
+                `Duplicate protection target: ${file}`
+              );
+            }
+
+            if (!fs.existsSync(file)) {
+              throw new Error(
+                `Protection target does not exist: ${file}`
+              );
+            }
+
+            const stat = fs.lstatSync(file);
+
+            if (!stat.isFile() || stat.isSymbolicLink()) {
+              throw new Error(
+                `Protection target is not a regular file: ${file}`
+              );
+            }
+
+            unique.add(file);
+          }
+
+          console.log(
+            `Validated ${unique.size} protection targets.`
+          );
+
+          NODE
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install Dependencies
-        run: npm install
+      - name: Install Protection Dependencies
+        run: npm install --no-save --no-package-lock
 
-      # DIAGNOSTIC: Check every required file
-      - name: Verify Project Files
+      - name: Verify Protection Script
         shell: bash
         run: |
-          echo "======================================"
-          echo "VIDHWAAN FILE VERIFICATION"
-          echo "======================================"
+          set -euo pipefail
 
-          FILES=(
-            "package.json"
-            "scripts/protect.js"
-            "index.html"
-            "app.js"
-            "market.html"
-            "market.js"
-            "market.css"
-            "search.js"
-            "main.css"
-            "styles.css"
-          )
-
-          MISSING=0
-
-          for file in "${FILES[@]}"; do
-            if [ -f "$file" ]; then
-              echo "PASS: $file"
-            else
-              echo "MISSING: $file"
-              MISSING=$((MISSING + 1))
-            fi
-          done
-
-          echo "======================================"
-          echo "TOTAL MISSING: $MISSING"
-          echo "======================================"
-
-          if [ "$MISSING" -gt 0 ]; then
-            echo "Verification failed."
+          if [ ! -s scripts/protect.js ]; then
+            echo "ERROR: scripts/protect.js is missing."
             exit 1
           fi
 
-          echo "All required files are present."
+          node --check scripts/protect.js
 
-      - name: Run Protection Pipeline
-        run: npm run protect
+          echo "Protection script verified."
 
-      - name: Verify Output Files
+      - name: Protect Only Listed Files
         shell: bash
         run: |
-          set -e
+          set -euo pipefail
 
-          test -f index.html
-          test -f app.js
-          test -f market.html
-          test -f market.js
-          test -f market.css
-          test -f search.js
-          test -f main.css
-          test -f styles.css
+          echo "========================================"
+          echo "VIDHWAAN TARGETED FRONTEND PROTECTION"
+          echo "========================================"
 
-          echo "All output files verified."
+          node scripts/protect.js
 
-      - name: Show Repository Status
+          echo "========================================"
+          echo "PROTECTION EXECUTION COMPLETED"
+          echo "========================================"
+
+      - name: Verify Every Protected File
+        shell: bash
         run: |
-          echo "Repository Status"
-          git status
+          set -euo pipefail
 
-          echo
-          echo "Changed Files"
-          git diff --stat || true
+          node <<'NODE'
+          const fs = require("fs");
 
-      - name: Commit Changes
+          const manifest = JSON.parse(
+            fs.readFileSync("protection-list.json", "utf8")
+          );
+
+          for (const file of manifest.files) {
+            if (!fs.existsSync(file)) {
+              throw new Error(
+                `Protected file missing: ${file}`
+              );
+            }
+
+            const content = fs.readFileSync(file, "utf8");
+
+            if (!content.trim()) {
+              throw new Error(
+                `Protected file is empty: ${file}`
+              );
+            }
+
+            if (/[\r\n]/.test(content)) {
+              throw new Error(
+                `Protected file is not one physical line: ${file}`
+              );
+            }
+
+            if (file.endsWith(".json")) {
+              JSON.parse(content);
+            }
+
+            console.log(`PASS: ${file}`);
+          }
+
+          console.log("----------------------------------------");
+          console.log("ALL PROTECTED FILES VERIFIED");
+          console.log("----------------------------------------");
+
+          NODE
+
+      - name: Delete Protection Script, Manifest and GitHub Folder
+        shell: bash
         run: |
+          set -euo pipefail
+
+          echo "========================================"
+          echo "CLEANING PROTECTION AND WORKFLOW FILES"
+          echo "========================================"
+
+          # Delete protection source.
+          rm -f scripts/protect.js
+
+          # Remove empty scripts directory if possible.
+          rmdir scripts 2>/dev/null || true
+
+          # Delete completed protection manifest.
+          rm -f protection-list.json
+
+          # Delete the complete GitHub configuration folder.
+          rm -rf .github
+
+          # Verify all requested deletions.
+          if [ -e scripts/protect.js ]; then
+            echo "ERROR: protect.js still exists."
+            exit 1
+          fi
+
+          if [ -e protection-list.json ]; then
+            echo "ERROR: protection-list.json still exists."
+            exit 1
+          fi
+
+          if [ -d .github ]; then
+            echo "ERROR: .github folder still exists."
+            exit 1
+          fi
+
+          echo "scripts/protect.js deleted."
+          echo "protection-list.json deleted."
+          echo "Complete .github folder deleted."
+
+      - name: Commit Protected Files and Cleanup
+        shell: bash
+        run: |
+          set -euo pipefail
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -A
 
           if git diff --cached --quiet; then
-            echo "No changes detected."
+            echo "No changes to commit."
             exit 0
           fi
 
-          git commit -m "Optimize frontend assets"
+          git commit -m "Protect village apps and remove workflow files"
 
-      - name: Push Changes
-        run: git push
+          git push origin HEAD:main
+
+          echo "========================================"
+          echo "PROTECTION AND CLEANUP SUCCESSFUL"
+          echo "========================================"

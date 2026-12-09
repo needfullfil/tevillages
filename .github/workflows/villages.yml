@@ -1,4 +1,5 @@
-name: Generate AP Village Apps
+
+name: Generate Telangana Village Apps
 
 on:
   workflow_dispatch:
@@ -6,9 +7,9 @@ on:
   push:
     branches:
       - main
-
     paths:
-      - telangana.json
+      - villages.json
+      - 2442474946.json
       - template.html
       - market.html
       - manifest.json
@@ -18,320 +19,584 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: telangana-village-generation
+  cancel-in-progress: false
+
 jobs:
   generate:
-
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.WORKFLOW_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Generate Village Apps
-
+      - name: Generate and Verify Selected Village Apps
+        shell: bash
         run: |
+          set -euo pipefail
 
+          node <<'NODE'
           const fs = require("fs");
           const path = require("path");
 
-          const villages =
-            JSON.parse(
-              fs.readFileSync(
-                "telangana.json",
-                "utf8"
-              )
+          const ROOT = process.cwd();
+          const MANIFEST_FILE = path.join(ROOT, "protection-list.json");
+
+          const CONFIG_FILE = "villages.json";
+          const DATABASE_FILE = "2442474946.json";
+
+          // Do not overwrite an unprocessed protection manifest.
+          if (fs.existsSync(MANIFEST_FILE)) {
+            throw new Error(
+              "protection-list.json already exists. Complete the pending protection run before generating again."
             );
-
-          const htmlTemplate =
-            fs.readFileSync(
-              "template.html",
-              "utf8"
-            );
-            
-          const marketTemplate =
-            fs.readFileSync(
-              "market.html",
-              "utf8"
-            );
-
-          const manifestTemplate =
-            fs.readFileSync(
-              "manifest.json",
-              "utf8"
-            );
-
-          const swTemplate =
-            fs.readFileSync(
-              "sw.js",
-              "utf8"
-            );
-
-          const appsTemplate =
-            fs.readFileSync(
-              "apps.json",
-              "utf8"
-            );
-
-          function folderName(
-            village,
-            pincode
-          ) {
-
-            return (
-
-              village
-
-                .toLowerCase()
-
-                .normalize("NFKD")
-
-                .replace(/[^\w]/g, "")
-
-                + pincode
-
-            );
-
           }
 
-          function upper(
-            village
-          ) {
-
-            return village.toUpperCase();
-
-          }
-
-          function replaceAll(
-            text,
-            village,
-            pincode,
-            folder
-          ) {
-
-            return text
-
-              .replaceAll(
-                "{{VILLAGE_NAME}}",
-                village
-              )
-
-              .replaceAll(
-                "{{VILLAGE_NAME_UPPER}}",
-                upper(village)
-              )
-
-              .replaceAll(
-                "{{PINCODE}}",
-                pincode
-              )
-
-              .replaceAll(
-                "{{VILLAGE_FOLDER}}",
-                folder
-              );
-
-          }
-
-          const root =
-            process.cwd();
-
-          const keep = new Set([
-
-            ".git",
-
-            ".github",
-
-            "icons",
-
-            "template.html",
-
-            "market.html",           
-
-            "manifest.json",
-
-            "sw.js",
-
-            "apps.json",
-
-            "app.js",
-
-            "main.css",
-
-            "telangana.json",
-
-            "README.md",
-
-            ".gitignore"
-
-          ]);
-
-          for (
-            const item of
-            fs.readdirSync(root)
-          ) {
-
-            if (
-              keep.has(item)
-            ) continue;
-
-            const full =
-              path.join(
-                root,
-                item
-              );
-
-            if (
-              fs.statSync(full).isDirectory()
-            ) {
-
-              fs.rmSync(
-                full,
-                {
-                  recursive: true,
-                  force: true
-                }
-              );
-
+          function readJSON(file) {
+            if (!fs.existsSync(file)) {
+              throw new Error(`Required file not found: ${file}`);
             }
 
+            try {
+              return JSON.parse(fs.readFileSync(file, "utf8"));
+            } catch (error) {
+              throw new Error(
+                `Invalid JSON in ${file}: ${error.message}`
+              );
+            }
           }
 
-          villages.forEach(v=>{
+          const config = readJSON(CONFIG_FILE);
+          const villages = readJSON(DATABASE_FILE);
 
-            const village =
-              String(v.n).trim();
+          if (!Array.isArray(villages)) {
+            throw new Error(
+              `${DATABASE_FILE} must contain a JSON array.`
+            );
+          }
 
-            const pincode =
-              String(v.p).trim();
+          if (!villages.length) {
+            throw new Error(
+              `${DATABASE_FILE} contains no village records.`
+            );
+          }
 
-            const folder =
-              folderName(
-                village,
-                pincode
+          const selection = config.selection;
+
+          if (!Array.isArray(selection)) {
+            throw new Error(
+              'villages.json must contain a "selection" array.'
+            );
+          }
+
+          // Verified database field mapping.
+          const FIELDS = {
+            state: "s",
+            district: "t",
+            mandal: "l",
+            village: "i",
+            villageName: "n",
+            mandalName: "m",
+            districtName: "d",
+            pincode: "p"
+          };
+
+          // Read source templates.
+          const templates = {
+            "index.html": fs.readFileSync("template.html", "utf8"),
+            "market.html": fs.readFileSync("market.html", "utf8"),
+            "manifest.json": fs.readFileSync("manifest.json", "utf8"),
+            "sw.js": fs.readFileSync("sw.js", "utf8"),
+            "apps.json": fs.readFileSync("apps.json", "utf8")
+          };
+
+          // Normalize numeric codes.
+          function normalizeCode(value) {
+            const code = String(value).trim();
+
+            if (!/^\d+$/.test(code)) {
+              throw new Error(`Invalid numeric code: ${code}`);
+            }
+
+            return code.replace(/^0+(?=\d)/, "");
+          }
+
+          // Preserve existing folder naming convention.
+          function makeFolderName(name, pincode) {
+            const cleanName = name
+              .toLowerCase()
+              .normalize("NFKD")
+              .replace(/[^\w]/g, "");
+
+            return cleanName + pincode;
+          }
+
+          // Replace village-specific placeholders.
+          function replacePlaceholders(content, village, folder) {
+            const replacements = {
+              "{{VILLAGE_NAME}}": village.n,
+              "{{VILLAGE_NAME_UPPER}}": String(village.n).toUpperCase(),
+              "{{PINCODE}}": village.p,
+              "{{VILLAGE_FOLDER}}": folder,
+              "{{VILLAGE_ID}}": village.i,
+              "{{MANDAL_ID}}": village.l,
+              "{{DISTRICT_ID}}": village.t
+            };
+
+            for (const [placeholder, value] of Object.entries(replacements)) {
+              content = content.replaceAll(
+                placeholder,
+                String(value)
               );
+            }
 
-            const dir =
-              path.join(
-                root,
-                folder
-              );
+            return content;
+          }
 
-            fs.mkdirSync(
-              dir,
-              {
-                recursive:true
+          // Validate every database record before generation.
+          const requiredFields = Object.values(FIELDS);
+
+          villages.forEach((village, index) => {
+            for (const field of requiredFields) {
+              if (
+                village[field] === undefined ||
+                village[field] === null ||
+                String(village[field]).trim() === ""
+              ) {
+                throw new Error(
+                  `Missing "${field}" in ${DATABASE_FILE} record ${index + 1}.`
+                );
               }
-            );
-
-            fs.writeFileSync(
-
-              path.join(
-                dir,
-                "index.html"
-              ),
-
-              replaceAll(
-
-                htmlTemplate,
-
-                village,
-
-                pincode,
-
-                folder
-
-              )
-
-            );
-
-            fs.writeFileSync(
-
-              path.join(
-                dir,
-                "market.html"
-              ),
-
-              marketTemplate
-
-            );
-
-            fs.writeFileSync(
-
-              path.join(
-                dir,
-                "manifest.json"
-              ),
-
-              replaceAll(
-
-                manifestTemplate,
-
-                village,
-
-                pincode,
-
-                folder
-
-              )
-
-            );
-
-            fs.writeFileSync(
-
-              path.join(
-                dir,
-                "sw.js"
-              ),
-
-              replaceAll(
-
-                swTemplate,
-
-                village,
-
-                pincode,
-
-                folder
-
-              )
-
-            );
-
-            fs.writeFileSync(
-
-              path.join(
-                dir,
-                "apps.json"
-              ),
-
-              appsTemplate
-
-            );
-
+            }
           });
 
-          console.log(
-            `Generated ${villages.length} village apps.`
+          // Selector field mapping:
+          // s = state code
+          // t = district code
+          // m = mandal code (database field l)
+          // v = village ID
+
+          const selectorFields = {
+            s: FIELDS.state,
+            t: FIELDS.district,
+            m: FIELDS.mandal,
+            v: FIELDS.village
+          };
+
+          const selectors = [];
+
+          for (const entry of selection) {
+            if (typeof entry !== "string") {
+              throw new Error(
+                "Every selection entry must be a string."
+              );
+            }
+
+            const match = entry.trim().match(
+              /^(s|t|m|v):([0-9]+(?:,[0-9]+)*)$/i
+            );
+
+            if (!match) {
+              throw new Error(
+                `Invalid selector "${entry}". Use s:, t:, m: or v: followed by numeric codes.`
+              );
+            }
+
+            const type = match[1].toLowerCase();
+
+            const codes = [
+              ...new Set(
+                match[2].split(",").map(normalizeCode)
+              )
+            ];
+
+            selectors.push({
+              type,
+              field: selectorFields[type],
+              codes
+            });
+          }
+
+          // Empty selection intentionally generates nothing.
+          if (selectors.length === 0) {
+            console.log(
+              "Selection is empty. No village apps generated."
+            );
+            process.exit(0);
+          }
+
+          // Validate configured codes against the database.
+          for (const selector of selectors) {
+            const available = new Set(
+              villages.map(v =>
+                normalizeCode(v[selector.field])
+              )
+            );
+
+            for (const code of selector.codes) {
+              if (!available.has(code)) {
+                throw new Error(
+                  `Unknown ${selector.type} code "${code}" in ${DATABASE_FILE}.`
+                );
+              }
+            }
+          }
+
+          // OR matching: a village is selected if it matches
+          // at least one configured selector.
+          const selectedRecords = villages.filter(village =>
+            selectors.some(selector =>
+              selector.codes.includes(
+                normalizeCode(village[selector.field])
+              )
+            )
           );
 
-        shell: node {0}
+          if (!selectedRecords.length) {
+            throw new Error(
+              "No villages matched the configured selection."
+            );
+          }
 
-      - name: Commit Changes
+          // Detect duplicate records and folder collisions.
+          const uniqueVillages = new Map();
 
+          for (const village of selectedRecords) {
+            const folder = makeFolderName(
+              String(village.n).trim(),
+              String(village.p).trim()
+            );
+
+            if (!folder) {
+              throw new Error(
+                `Invalid folder name for village ID ${village.i}.`
+              );
+            }
+
+            const signature = JSON.stringify({
+              n: village.n,
+              p: village.p,
+              d: village.d,
+              m: village.m,
+              t: village.t,
+              l: village.l
+            });
+
+            if (uniqueVillages.has(folder)) {
+              const previous = uniqueVillages.get(folder);
+
+              if (previous.signature !== signature) {
+                throw new Error(
+                  `Folder collision: "${folder}" represents different villages.`
+                );
+              }
+
+              console.log(
+                `Duplicate village record skipped: ${village.n}, ID ${village.i}`
+              );
+
+              continue;
+            }
+
+            uniqueVillages.set(folder, {
+              village,
+              signature
+            });
+          }
+
+          const villageJobs = [...uniqueVillages.entries()];
+
+          console.log("========================================");
+          console.log("VIDHWAAN TELANGANA VILLAGE GENERATION");
+          console.log("========================================");
+          console.log(`Database: ${DATABASE_FILE}`);
+          console.log(`Database records: ${villages.length}`);
+          console.log(`Selected records: ${selectedRecords.length}`);
+          console.log(`Unique village apps: ${villageJobs.length}`);
+
+          selectors.forEach(selector => {
+            console.log(
+              `${selector.type}: ${selector.codes.join(", ")}`
+            );
+          });
+
+          // Record only genuinely created or modified files.
+          const changedFiles = new Set();
+
+          function writeIfChanged(relativePath, content) {
+            const absolutePath = path.resolve(ROOT, relativePath);
+
+            if (
+              absolutePath !== ROOT &&
+              !absolutePath.startsWith(ROOT + path.sep)
+            ) {
+              throw new Error(
+                `Unsafe output path: ${relativePath}`
+              );
+            }
+
+            if (fs.existsSync(absolutePath)) {
+              const stat = fs.lstatSync(absolutePath);
+
+              if (stat.isSymbolicLink() || !stat.isFile()) {
+                throw new Error(
+                  `Output path is not a regular file: ${relativePath}`
+                );
+              }
+
+              const existing = fs.readFileSync(
+                absolutePath,
+                "utf8"
+              );
+
+              if (existing === content) {
+                return false;
+              }
+            }
+
+            fs.mkdirSync(
+              path.dirname(absolutePath),
+              { recursive: true }
+            );
+
+            const temporaryPath =
+              absolutePath + ".generation-tmp";
+
+            try {
+              fs.writeFileSync(
+                temporaryPath,
+                content,
+                "utf8"
+              );
+
+              fs.renameSync(
+                temporaryPath,
+                absolutePath
+              );
+            } catch (error) {
+              if (fs.existsSync(temporaryPath)) {
+                fs.rmSync(temporaryPath, { force: true });
+              }
+
+              throw error;
+            }
+
+            changedFiles.add(
+              path.relative(ROOT, absolutePath)
+                .split(path.sep)
+                .join("/")
+            );
+
+            return true;
+          }
+
+          // Generate and verify every selected village.
+          let completed = 0;
+
+          for (const [folder, item] of villageJobs) {
+            const village = item.village;
+            const outputDirectory = path.join(ROOT, folder);
+
+            const outputs = {};
+
+            for (const [filename, template] of Object.entries(templates)) {
+              outputs[filename] = replacePlaceholders(
+                template,
+                village,
+                folder
+              );
+            }
+
+            // Validate generated JSON before writing.
+            for (const filename of [
+              "manifest.json",
+              "apps.json"
+            ]) {
+              try {
+                JSON.parse(outputs[filename]);
+              } catch (error) {
+                throw new Error(
+                  `Generated ${filename} is invalid for ${village.n}: ${error.message}`
+                );
+              }
+            }
+
+            // Write the five village application files.
+            for (const [filename, content] of Object.entries(outputs)) {
+              writeIfChanged(
+                path.posix.join(folder, filename),
+                content
+              );
+            }
+
+            // Verify all expected output files.
+            for (const filename of Object.keys(outputs)) {
+              const outputPath = path.join(
+                outputDirectory,
+                filename
+              );
+
+              if (!fs.existsSync(outputPath)) {
+                throw new Error(
+                  `Generation verification failed: ${folder}/${filename} is missing.`
+                );
+              }
+
+              const stat = fs.statSync(outputPath);
+
+              if (!stat.isFile() || stat.size === 0) {
+                throw new Error(
+                  `Generation verification failed: ${folder}/${filename} is empty.`
+                );
+              }
+            }
+
+            completed++;
+
+            if (completed % 500 === 0) {
+              console.log(
+                `Generated and verified ${completed} village apps.`
+              );
+            }
+          }
+
+          if (completed !== villageJobs.length) {
+            throw new Error(
+              "Not all selected village apps were generated successfully."
+            );
+          }
+
+          const changedList = [...changedFiles].sort();
+
+          console.log("----------------------------------------");
+          console.log(`Completed village apps: ${completed}`);
+          console.log(`New or updated files: ${changedList.length}`);
+          console.log("----------------------------------------");
+
+          // Do not create a manifest if nothing changed.
+          if (changedList.length === 0) {
+            console.log(
+              "All selected village apps are already up to date. No protection manifest required."
+            );
+            process.exit(0);
+          }
+
+          // Create the minified manifest only after every
+          // selected village app has passed verification.
+          const protectionManifest = JSON.stringify({
+            files: changedList
+          });
+
+          const temporaryManifest =
+            MANIFEST_FILE + ".tmp";
+
+          fs.writeFileSync(
+            temporaryManifest,
+            protectionManifest,
+            "utf8"
+          );
+
+          // Verify manifest contents.
+          const verifiedManifest = JSON.parse(
+            fs.readFileSync(temporaryManifest, "utf8")
+          );
+
+          if (
+            !Array.isArray(verifiedManifest.files) ||
+            verifiedManifest.files.length !== changedList.length
+          ) {
+            throw new Error(
+              "Protection manifest verification failed."
+            );
+          }
+
+          fs.renameSync(
+            temporaryManifest,
+            MANIFEST_FILE
+          );
+
+          console.log("----------------------------------------");
+          console.log("ALL VILLAGE APPS GENERATED SUCCESSFULLY");
+          console.log("ALL GENERATED FILES VERIFIED");
+          console.log("PROTECTION MANIFEST CREATED");
+          console.log(`Manifest entries: ${changedList.length}`);
+          console.log("Manifest: protection-list.json");
+          console.log("----------------------------------------");
+
+          NODE
+
+      - name: Verify Protection Manifest
+        shell: bash
         run: |
+          set -euo pipefail
 
-          git config user.name "github-actions"
+          if [ ! -f protection-list.json ]; then
+            echo "No changed files. No protection manifest created."
+            exit 0
+          fi
 
-          git config user.email "github-actions@github.com"
+          node <<'NODE'
+          const fs = require("fs");
 
-          git add .
+          const manifest = JSON.parse(
+            fs.readFileSync("protection-list.json", "utf8")
+          );
 
-          git diff --cached --quiet || git commit -m "Generate AP Village Apps"
+          if (!Array.isArray(manifest.files)) {
+            throw new Error(
+              'protection-list.json must contain a "files" array.'
+            );
+          }
 
-          git push
+          for (const file of manifest.files) {
+            if (
+              typeof file !== "string" ||
+              file.startsWith("/") ||
+              file.split("/").includes("..")
+            ) {
+              throw new Error(
+                `Invalid protection file path: ${file}`
+              );
+            }
+
+            if (!fs.existsSync(file)) {
+              throw new Error(
+                `Manifest references a missing file: ${file}`
+              );
+            }
+          }
+
+          console.log(
+            `Verified ${manifest.files.length} protection targets.`
+          );
+
+          NODE
+
+      - name: Commit Generated Apps and Protection Manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No repository changes to commit."
+            exit 0
+          fi
+
+          git commit -m "Generate selected Telangana village apps"
+
+          git push origin HEAD:main
