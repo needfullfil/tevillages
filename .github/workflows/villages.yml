@@ -87,7 +87,7 @@ jobs:
 
           const CONFIG_FILE = "villages.json";
           const DATABASE_FILE = "2442474946.json";
-          const TARGET_FILE = ".vidhwaan-village-targets.json";
+          const TARGET_FILE = "vidhwaan-village-targets.json";
 
           function readJSON(file) {
             if (!fs.existsSync(file)) {
@@ -555,7 +555,7 @@ jobs:
           node <<'NODE'
           const fs = require("fs");
 
-          const file = ".vidhwaan-village-targets.json";
+          const file = "vidhwaan-village-targets.json";
 
           if (!fs.existsSync(file)) {
             throw new Error("Village target file is missing.");
@@ -611,7 +611,7 @@ jobs:
           echo "========================================"
 
           node scripts/protect.js \
-            --targets-file .vidhwaan-village-targets.json
+            --targets-file vidhwaan-village-targets.json
 
           echo "Selected village protection completed."
 
@@ -655,7 +655,7 @@ jobs:
 
           const targets = JSON.parse(
             fs.readFileSync(
-              ".vidhwaan-village-targets.json",
+              "vidhwaan-village-targets.json",
               "utf8"
             )
           );
@@ -728,7 +728,7 @@ jobs:
           echo "========================================"
 
           # Delete temporary village protection targets.
-          rm -f .vidhwaan-village-targets.json
+          rm -f vidhwaan-village-targets.json
 
           # Delete protection script.
           rm -f scripts/protect.js
@@ -750,7 +750,7 @@ jobs:
             exit 1
           fi
 
-          if [ -e .vidhwaan-village-targets.json ]; then
+          if [ -e vidhwaan-village-targets.json ]; then
             echo "ERROR: Temporary target file still exists."
             exit 1
           fi
