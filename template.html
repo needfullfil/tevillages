@@ -213,6 +213,21 @@
     content="{{PINCODE}}"
   />
 
+  <meta
+    name="village-id"
+    content="{{VILLAGE_ID}}"
+  />
+
+  <meta
+    name="mandal-id"
+    content="{{MANDAL_ID}}"
+  />
+
+  <meta
+    name="district-id"
+    content="{{DISTRICT_ID}}"
+  />
+
   <!-- ===================================== -->
   <!-- STRUCTURED DATA -->
   <!-- ===================================== -->
@@ -289,6 +304,20 @@
 </head>
 
 <body>
+
+  <!-- ===================================== -->
+  <!-- BACK BUTTON -->
+  <!-- ===================================== -->
+
+  <button
+    id="backButton"
+    class="backButton"
+    type="button"
+    aria-label="Go back"
+    title="Go back"
+  >
+    ←
+  </button>
 
   <!-- ===================================== -->
   <!-- BACKGROUND -->
@@ -403,6 +432,35 @@
             >
               WhatsApp
             </a>
+
+          </div>
+
+          <!-- ================================= -->
+          <!-- VILLAGE / MANDAL / DISTRICT IDS -->
+          <!-- ================================= -->
+
+          <div class="digitalOfficeIds">
+
+            <div class="digitalOfficeId">
+              <span class="digitalOfficeIdLabel">
+                Village ID
+              </span>
+              <strong>{{VILLAGE_ID}}</strong>
+            </div>
+
+            <div class="digitalOfficeId">
+              <span class="digitalOfficeIdLabel">
+                Mandal ID
+              </span>
+              <strong>{{MANDAL_ID}}</strong>
+            </div>
+
+            <div class="digitalOfficeId">
+              <span class="digitalOfficeIdLabel">
+                District ID
+              </span>
+              <strong>{{DISTRICT_ID}}</strong>
+            </div>
 
           </div>
 
