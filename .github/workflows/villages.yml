@@ -1,5 +1,5 @@
 
-name: Generate Telangana Village Apps
+name: Generate and Protect Telangana Village Apps
 
 on:
   workflow_dispatch:
@@ -15,6 +15,14 @@ on:
       - manifest.json
       - sw.js
       - apps.json
+      - index.html
+      - app.js
+      - search.js
+      - main.css
+      - styles.css
+      - market.js
+      - market.css
+      - package.json
 
 permissions:
   contents: write
@@ -24,23 +32,50 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  generate:
+  generate-and-protect:
     runs-on: ubuntu-latest
 
     steps:
+
+      # =====================================================
+      # 1. CHECKOUT REPOSITORY
+      # =====================================================
+
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
-          token: ${{ secrets.WORKFLOW_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
+
+      # =====================================================
+      # 2. SETUP NODE
+      # =====================================================
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Generate and Verify Selected Village Apps
+      # =====================================================
+      # 3. INSTALL PROTECTION DEPENDENCIES
+      # =====================================================
+
+      - name: Install Protection Dependencies
+        run: |
+          npm install --no-save --no-package-lock \
+            fs-extra \
+            terser \
+            javascript-obfuscator \
+            html-minifier-terser \
+            clean-css
+
+      # =====================================================
+      # 4. GENERATE SELECTED VILLAGE APPLICATIONS
+      # =====================================================
+
+      - name: Generate Selected Village Apps
         shell: bash
         run: |
           set -euo pipefail
@@ -50,17 +85,10 @@ jobs:
           const path = require("path");
 
           const ROOT = process.cwd();
-          const MANIFEST_FILE = path.join(ROOT, "protection-list.json");
 
           const CONFIG_FILE = "villages.json";
           const DATABASE_FILE = "2442474946.json";
-
-          // Do not overwrite an unprocessed protection manifest.
-          if (fs.existsSync(MANIFEST_FILE)) {
-            throw new Error(
-              "protection-list.json already exists. Complete the pending protection run before generating again."
-            );
-          }
+          const TARGET_FILE = ".vidhwaan-village-targets.json";
 
           function readJSON(file) {
             if (!fs.existsSync(file)) {
@@ -79,27 +107,19 @@ jobs:
           const config = readJSON(CONFIG_FILE);
           const villages = readJSON(DATABASE_FILE);
 
-          if (!Array.isArray(villages)) {
+          if (!Array.isArray(villages) || villages.length === 0) {
             throw new Error(
-              `${DATABASE_FILE} must contain a JSON array.`
+              `${DATABASE_FILE} must contain village records.`
             );
           }
 
-          if (!villages.length) {
-            throw new Error(
-              `${DATABASE_FILE} contains no village records.`
-            );
-          }
-
-          const selection = config.selection;
-
-          if (!Array.isArray(selection)) {
+          if (!Array.isArray(config.selection)) {
             throw new Error(
               'villages.json must contain a "selection" array.'
             );
           }
 
-          // Verified database field mapping.
+          // Actual Telangana database field mapping.
           const FIELDS = {
             state: "s",
             district: "t",
@@ -120,7 +140,7 @@ jobs:
             "apps.json": fs.readFileSync("apps.json", "utf8")
           };
 
-          // Normalize numeric codes.
+          // Normalize numeric IDs.
           function normalizeCode(value) {
             const code = String(value).trim();
 
@@ -137,6 +157,12 @@ jobs:
               .toLowerCase()
               .normalize("NFKD")
               .replace(/[^\w]/g, "");
+
+            if (!cleanName || !/^\d+$/.test(pincode)) {
+              throw new Error(
+                `Invalid village name or pincode: ${name}, ${pincode}`
+              );
+            }
 
             return cleanName + pincode;
           }
@@ -163,7 +189,7 @@ jobs:
             return content;
           }
 
-          // Validate every database record before generation.
+          // Validate database records.
           const requiredFields = Object.values(FIELDS);
 
           villages.forEach((village, index) => {
@@ -178,24 +204,28 @@ jobs:
                 );
               }
             }
+
+            for (const field of ["s", "t", "l", "i"]) {
+              normalizeCode(village[field]);
+            }
           });
 
-          // Selector field mapping:
-          // s = state code
-          // t = district code
-          // m = mandal code (database field l)
-          // v = village ID
+          // Selector format:
+          // s = state ID
+          // t = district ID
+          // l = mandal ID
+          // i = village ID
 
           const selectorFields = {
             s: FIELDS.state,
             t: FIELDS.district,
-            m: FIELDS.mandal,
-            v: FIELDS.village
+            l: FIELDS.mandal,
+            i: FIELDS.village
           };
 
           const selectors = [];
 
-          for (const entry of selection) {
+          for (const entry of config.selection) {
             if (typeof entry !== "string") {
               throw new Error(
                 "Every selection entry must be a string."
@@ -203,12 +233,12 @@ jobs:
             }
 
             const match = entry.trim().match(
-              /^(s|t|m|v):([0-9]+(?:,[0-9]+)*)$/i
+              /^(s|t|l|i):([0-9]+(?:,[0-9]+)*)$/i
             );
 
             if (!match) {
               throw new Error(
-                `Invalid selector "${entry}". Use s:, t:, m: or v: followed by numeric codes.`
+                `Invalid selector "${entry}". Use s:, t:, l: or i: followed by numeric IDs.`
               );
             }
 
@@ -227,15 +257,13 @@ jobs:
             });
           }
 
-          // Empty selection intentionally generates nothing.
           if (selectors.length === 0) {
-            console.log(
+            throw new Error(
               "Selection is empty. No village apps generated."
             );
-            process.exit(0);
           }
 
-          // Validate configured codes against the database.
+          // Verify selector IDs exist in the database.
           for (const selector of selectors) {
             const available = new Set(
               villages.map(v =>
@@ -246,14 +274,13 @@ jobs:
             for (const code of selector.codes) {
               if (!available.has(code)) {
                 throw new Error(
-                  `Unknown ${selector.type} code "${code}" in ${DATABASE_FILE}.`
+                  `Unknown ${selector.type} ID "${code}" in database.`
                 );
               }
             }
           }
 
-          // OR matching: a village is selected if it matches
-          // at least one configured selector.
+          // OR matching: matching any selector selects the village.
           const selectedRecords = villages.filter(village =>
             selectors.some(selector =>
               selector.codes.includes(
@@ -277,12 +304,6 @@ jobs:
               String(village.p).trim()
             );
 
-            if (!folder) {
-              throw new Error(
-                `Invalid folder name for village ID ${village.i}.`
-              );
-            }
-
             const signature = JSON.stringify({
               n: village.n,
               p: village.p,
@@ -302,7 +323,7 @@ jobs:
               }
 
               console.log(
-                `Duplicate village record skipped: ${village.n}, ID ${village.i}`
+                `Duplicate village skipped: ${village.n}, ID ${village.i}`
               );
 
               continue;
@@ -319,7 +340,6 @@ jobs:
           console.log("========================================");
           console.log("VIDHWAAN TELANGANA VILLAGE GENERATION");
           console.log("========================================");
-          console.log(`Database: ${DATABASE_FILE}`);
           console.log(`Database records: ${villages.length}`);
           console.log(`Selected records: ${selectedRecords.length}`);
           console.log(`Unique village apps: ${villageJobs.length}`);
@@ -330,14 +350,15 @@ jobs:
             );
           });
 
-          // Record only genuinely created or modified files.
-          const changedFiles = new Set();
+          // This list contains ONLY the selected village files.
+          // It is temporary and will be deleted after protection.
+          const villageTargets = [];
 
           function writeIfChanged(relativePath, content) {
             const absolutePath = path.resolve(ROOT, relativePath);
 
             if (
-              absolutePath !== ROOT &&
+              absolutePath === ROOT ||
               !absolutePath.startsWith(ROOT + path.sep)
             ) {
               throw new Error(
@@ -391,16 +412,10 @@ jobs:
               throw error;
             }
 
-            changedFiles.add(
-              path.relative(ROOT, absolutePath)
-                .split(path.sep)
-                .join("/")
-            );
-
             return true;
           }
 
-          // Generate and verify every selected village.
+          // Generate only selected village folders.
           let completed = 0;
 
           for (const [folder, item] of villageJobs) {
@@ -431,15 +446,21 @@ jobs:
               }
             }
 
-            // Write the five village application files.
+            // Write exactly five application files.
             for (const [filename, content] of Object.entries(outputs)) {
-              writeIfChanged(
-                path.posix.join(folder, filename),
-                content
+              const relativePath = path.posix.join(
+                folder,
+                filename
               );
+
+              writeIfChanged(relativePath, content);
+
+              // Include all five files for this selected village,
+              // even if their generated content was unchanged.
+              villageTargets.push(relativePath);
             }
 
-            // Verify all expected output files.
+            // Verify all five files before protection.
             for (const filename of Object.keys(outputs)) {
               const outputPath = path.join(
                 outputDirectory,
@@ -448,15 +469,19 @@ jobs:
 
               if (!fs.existsSync(outputPath)) {
                 throw new Error(
-                  `Generation verification failed: ${folder}/${filename} is missing.`
+                  `Generation failed: ${folder}/${filename} is missing.`
                 );
               }
 
-              const stat = fs.statSync(outputPath);
+              const stat = fs.lstatSync(outputPath);
 
-              if (!stat.isFile() || stat.size === 0) {
+              if (
+                stat.isSymbolicLink() ||
+                !stat.isFile() ||
+                stat.size === 0
+              ) {
                 throw new Error(
-                  `Generation verification failed: ${folder}/${filename} is empty.`
+                  `Generation failed: ${folder}/${filename} is invalid or empty.`
                 );
               }
             }
@@ -476,113 +501,260 @@ jobs:
             );
           }
 
-          const changedList = [...changedFiles].sort();
-
-          console.log("----------------------------------------");
-          console.log(`Completed village apps: ${completed}`);
-          console.log(`New or updated files: ${changedList.length}`);
-          console.log("----------------------------------------");
-
-          // Do not create a manifest if nothing changed.
-          if (changedList.length === 0) {
-            console.log(
-              "All selected village apps are already up to date. No protection manifest required."
-            );
-            process.exit(0);
-          }
-
-          // Create the minified manifest only after every
-          // selected village app has passed verification.
-          const protectionManifest = JSON.stringify({
-            files: changedList
-          });
-
-          const temporaryManifest =
-            MANIFEST_FILE + ".tmp";
+          // Save only the current run's selected village targets.
+          const uniqueTargets = [...new Set(villageTargets)].sort();
 
           fs.writeFileSync(
-            temporaryManifest,
-            protectionManifest,
+            TARGET_FILE,
+            JSON.stringify({
+              villages: completed,
+              files: uniqueTargets
+            }),
             "utf8"
           );
 
-          // Verify manifest contents.
-          const verifiedManifest = JSON.parse(
-            fs.readFileSync(temporaryManifest, "utf8")
+          // Verify temporary target data.
+          const verified = JSON.parse(
+            fs.readFileSync(TARGET_FILE, "utf8")
           );
 
           if (
-            !Array.isArray(verifiedManifest.files) ||
-            verifiedManifest.files.length !== changedList.length
+            verified.villages !== completed ||
+            verified.files.length !== completed * 5
           ) {
             throw new Error(
-              "Protection manifest verification failed."
+              "Village protection target verification failed."
             );
           }
 
-          fs.renameSync(
-            temporaryManifest,
-            MANIFEST_FILE
-          );
-
           console.log("----------------------------------------");
-          console.log("ALL VILLAGE APPS GENERATED SUCCESSFULLY");
-          console.log("ALL GENERATED FILES VERIFIED");
-          console.log("PROTECTION MANIFEST CREATED");
-          console.log(`Manifest entries: ${changedList.length}`);
-          console.log("Manifest: protection-list.json");
+          console.log(`Completed village apps: ${completed}`);
+          console.log(`Village files to protect: ${verified.files.length}`);
           console.log("----------------------------------------");
 
           NODE
 
-      - name: Verify Protection Manifest
+      # =====================================================
+      # 5. VERIFY VILLAGE GENERATION TARGETS
+      # =====================================================
+
+      - name: Verify Village Generation Targets
         shell: bash
         run: |
           set -euo pipefail
 
-          if [ ! -f protection-list.json ]; then
-            echo "No changed files. No protection manifest created."
-            exit 0
-          fi
-
           node <<'NODE'
           const fs = require("fs");
 
-          const manifest = JSON.parse(
-            fs.readFileSync("protection-list.json", "utf8")
-          );
+          const file = ".vidhwaan-village-targets.json";
 
-          if (!Array.isArray(manifest.files)) {
-            throw new Error(
-              'protection-list.json must contain a "files" array.'
-            );
+          if (!fs.existsSync(file)) {
+            throw new Error("Village target file is missing.");
           }
 
-          for (const file of manifest.files) {
+          const result = JSON.parse(
+            fs.readFileSync(file, "utf8")
+          );
+
+          if (
+            !Number.isInteger(result.villages) ||
+            result.villages <= 0 ||
+            !Array.isArray(result.files) ||
+            result.files.length !== result.villages * 5
+          ) {
+            throw new Error("Invalid village target list.");
+          }
+
+          for (const file of result.files) {
             if (
               typeof file !== "string" ||
               file.startsWith("/") ||
-              file.split("/").includes("..")
+              file.includes("\\") ||
+              file.split("/").length !== 2 ||
+              file.split("/").some(part =>
+                !part || part === "." || part === ".."
+              )
             ) {
-              throw new Error(
-                `Invalid protection file path: ${file}`
-              );
+              throw new Error(`Invalid village target: ${file}`);
             }
 
             if (!fs.existsSync(file)) {
-              throw new Error(
-                `Manifest references a missing file: ${file}`
-              );
+              throw new Error(`Missing village target: ${file}`);
             }
           }
 
           console.log(
-            `Verified ${manifest.files.length} protection targets.`
+            `Verified ${result.villages} selected villages and ${result.files.length} files.`
           );
-
           NODE
 
-      - name: Commit Generated Apps and Protection Manifest
+      # =====================================================
+      # 6. PROTECT ONLY CURRENTLY SELECTED VILLAGE FILES
+      # =====================================================
+
+      - name: Protect Selected Village Files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "========================================"
+          echo "PROTECTING SELECTED VILLAGE APPLICATIONS"
+          echo "========================================"
+
+          node scripts/protect.js \
+            --targets-file .vidhwaan-village-targets.json
+
+          echo "Selected village protection completed."
+
+      # =====================================================
+      # 7. PROTECT REMAINING ROOT APPLICATION FILES
+      # =====================================================
+
+      - name: Protect Root Application Files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "========================================"
+          echo "PROTECTING ROOT APPLICATION FILES"
+          echo "========================================"
+
+          node scripts/protect.js \
+            --files \
+            index.html \
+            app.js \
+            main.css \
+            styles.css \
+            search.js \
+            market.html \
+            market.js \
+            market.css
+
+          echo "Root application protection completed."
+
+      # =====================================================
+      # 8. VERIFY ALL PROTECTED FILES
+      # =====================================================
+
+      - name: Verify All Protected Files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node <<'NODE'
+          const fs = require("fs");
+
+          const targets = JSON.parse(
+            fs.readFileSync(
+              ".vidhwaan-village-targets.json",
+              "utf8"
+            )
+          );
+
+          const rootFiles = [
+            "index.html",
+            "app.js",
+            "main.css",
+            "styles.css",
+            "search.js",
+            "market.html",
+            "market.js",
+            "market.css"
+          ];
+
+          const allFiles = [
+            ...targets.files,
+            ...rootFiles
+          ];
+
+          for (const file of allFiles) {
+            if (!fs.existsSync(file)) {
+              throw new Error(`Protected file missing: ${file}`);
+            }
+
+            const stat = fs.lstatSync(file);
+
+            if (
+              stat.isSymbolicLink() ||
+              !stat.isFile() ||
+              stat.size === 0
+            ) {
+              throw new Error(`Invalid protected file: ${file}`);
+            }
+
+            const content = fs.readFileSync(file, "utf8");
+
+            if (/[\r\n]/.test(content)) {
+              throw new Error(
+                `File is not one physical line: ${file}`
+              );
+            }
+
+            if (file.endsWith(".json")) {
+              JSON.parse(content);
+            }
+
+            console.log(`PASS: ${file}`);
+          }
+
+          console.log("----------------------------------------");
+          console.log(`Village files verified: ${targets.files.length}`);
+          console.log(`Root files verified: ${rootFiles.length}`);
+          console.log(`Total verified: ${allFiles.length}`);
+          console.log("ALL PROTECTED FILES VERIFIED");
+          console.log("----------------------------------------");
+          NODE
+
+      # =====================================================
+      # 9. DELETE PROTECTION SCRIPT AND WORKFLOW FILES
+      # =====================================================
+
+      - name: Delete Protection Script and GitHub Folder
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "========================================"
+          echo "FINAL CLEANUP"
+          echo "========================================"
+
+          # Delete temporary village protection targets.
+          rm -f .vidhwaan-village-targets.json
+
+          # Delete protection script.
+          rm -f scripts/protect.js
+
+          # Remove scripts directory if empty.
+          rmdir scripts 2>/dev/null || true
+
+          # Delete complete GitHub configuration folder.
+          rm -rf .github
+
+          # Verify cleanup.
+          if [ -e scripts/protect.js ]; then
+            echo "ERROR: protect.js still exists."
+            exit 1
+          fi
+
+          if [ -d .github ]; then
+            echo "ERROR: .github folder still exists."
+            exit 1
+          fi
+
+          if [ -e .vidhwaan-village-targets.json ]; then
+            echo "ERROR: Temporary target file still exists."
+            exit 1
+          fi
+
+          echo "Protection script deleted."
+          echo "Temporary targets deleted."
+          echo "Complete .github folder deleted."
+
+      # =====================================================
+      # 10. COMMIT AND PUSH
+      # =====================================================
+
+      - name: Commit Generated and Protected Applications
         shell: bash
         run: |
           set -euo pipefail
@@ -597,6 +769,17 @@ jobs:
             exit 0
           fi
 
-          git commit -m "Generate selected Telangana village apps"
+          git commit -m "Generate and protect selected Telangana village apps"
 
           git push origin HEAD:main
+
+          echo "========================================"
+          echo "GENERATION AND PROTECTION SUCCESSFUL"
+          echo "========================================"
+
+          echo "Selected villages generated."
+          echo "Selected village files protected."
+          echo "Root application files protected."
+          echo "Protected outputs verified."
+          echo "Protection script deleted."
+          echo "Complete .github folder deleted."
