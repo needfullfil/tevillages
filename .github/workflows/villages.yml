@@ -1,4 +1,3 @@
-
 name: Generate and Protect Telangana Village Apps
 
 on:
@@ -295,16 +294,56 @@ jobs:
             );
           }
 
-          // Process every selected village record.
-          // No duplicate-name skipping or folder-collision detection.
+          // =====================================================
+          // DUPLICATE VILLAGE FOLDER HANDLING
+          // =====================================================
+
+          // First occurrence:
+          //     villagename + pincode
+          //
+          // Second and later occurrences:
+          //     villagename + pincode + village ID
+          //
+          // Original database order is preserved.
+
+          const folderOccurrences = new Map();
+
           const villageJobs = selectedRecords.map(village => {
-            const folder = makeFolderName(
+            const baseFolder = makeFolderName(
               String(village.n).trim(),
               String(village.p).trim()
             );
 
+            const occurrence = folderOccurrences.get(baseFolder) || 0;
+
+            folderOccurrences.set(
+              baseFolder,
+              occurrence + 1
+            );
+
+            const folder = occurrence === 0
+              ? baseFolder
+              : baseFolder + normalizeCode(village.i);
+
             return [folder, { village }];
           });
+
+          // Verify that every assigned folder is unique.
+          const assignedFolders = villageJobs.map(([folder]) => folder);
+
+          if (new Set(assignedFolders).size !== assignedFolders.length) {
+            const duplicates = assignedFolders.filter(
+              (folder, index) =>
+                assignedFolders.indexOf(folder) !== index
+            );
+
+            throw new Error(
+              `Folder-name collision remains after appending village IDs: ${[...new Set(duplicates)].join(", ")}`
+            );
+          }
+
+          const duplicateCount =
+            selectedRecords.length - folderOccurrences.size;
 
           console.log("========================================");
           console.log("VIDHWAAN TELANGANA VILLAGE GENERATION");
@@ -312,6 +351,7 @@ jobs:
           console.log(`Database records: ${villages.length}`);
           console.log(`Selected records: ${selectedRecords.length}`);
           console.log(`Village apps to generate: ${villageJobs.length}`);
+          console.log(`Duplicate folder names handled: ${duplicateCount}`);
 
           selectors.forEach(selector => {
             console.log(
