@@ -36,11 +36,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-
-      # =====================================================
       # 1. CHECKOUT
-      # =====================================================
-
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
@@ -48,33 +44,23 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
-      # =====================================================
       # 2. SETUP NODE
-      # =====================================================
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      # =====================================================
       # 3. INSTALL DEPENDENCIES
-      # =====================================================
-
       - name: Install Protection Dependencies
         run: |
           set -euo pipefail
-
           npm install --no-save --no-package-lock \
             terser \
             javascript-obfuscator \
             html-minifier-terser \
             clean-css
 
-      # =====================================================
       # 4. GENERATE / MERGE / SELECTIVELY REPLACE FILES
-      # =====================================================
-
       - name: Process Selected Village Applications
         shell: bash
         run: |
@@ -96,14 +82,6 @@ jobs:
 
           const ROOT_TARGET_FILE =
             ".vidhwaan-root-targets.json";
-
-          const FULL_APP_FILES = [
-            "index.html",
-            "market.html",
-            "manifest.json",
-            "sw.js",
-            "apps.json"
-          ];
 
           const FULL_APP_SOURCES = [
             "template.html",
@@ -138,6 +116,20 @@ jobs:
             "search.js",
             "main.css",
             "styles.css",
+            "market.js",
+            "market.css"
+          ]);
+
+          const VILLAGE_ALLOWED = new Set([
+            "index.html",
+            "market.html",
+            "manifest.json",
+            "sw.js",
+            "apps.json",
+            "search.js",
+            "main.css",
+            "styles.css",
+            "app.js",
             "market.js",
             "market.css"
           ]);
@@ -360,13 +352,7 @@ jobs:
             return fs.readFileSync(filename, "utf8");
           }
 
-          function addUnique(set, value) {
-            set.add(value);
-          }
-
-          // -------------------------------------------------
           // READ CONFIGURATION AND DATABASE
-          // -------------------------------------------------
 
           const config = readJSON(CONFIG_FILE);
           const villages = readJSON(DATABASE_FILE);
@@ -403,9 +389,7 @@ jobs:
             );
           }
 
-          // -------------------------------------------------
           // DATABASE FIELD MAPPING
-          // -------------------------------------------------
 
           const FIELDS = {
             state: "s",
@@ -418,9 +402,7 @@ jobs:
             pincode: "p"
           };
 
-          // -------------------------------------------------
           // VALIDATE DATABASE RECORDS
-          // -------------------------------------------------
 
           const requiredFields = Object.values(FIELDS);
 
@@ -452,9 +434,7 @@ jobs:
             }
           });
 
-          // -------------------------------------------------
           // VALIDATE APPS MODE
-          // -------------------------------------------------
 
           let appsMode;
 
@@ -471,9 +451,7 @@ jobs:
             );
           }
 
-          // -------------------------------------------------
           // VALIDATE SELECTIVE FILES
-          // -------------------------------------------------
 
           const selectiveFiles = [];
 
@@ -507,9 +485,7 @@ jobs:
             );
           }
 
-          // -------------------------------------------------
           // SELECTOR FORMAT
-          // -------------------------------------------------
 
           const selectorFields = {
             s: FIELDS.state,
@@ -558,9 +534,7 @@ jobs:
             );
           }
 
-          // -------------------------------------------------
           // VALIDATE SELECTOR IDS
-          // -------------------------------------------------
 
           for (const selector of selectors) {
             const available = new Set(
@@ -578,10 +552,7 @@ jobs:
             }
           }
 
-          // -------------------------------------------------
-          // SELECT VILLAGES
-          // OR MATCHING IS PRESERVED
-          // -------------------------------------------------
+          // SELECT VILLAGES - OR MATCHING
 
           const selectedRecords = villages.filter(village =>
             selectors.some(selector =>
@@ -597,9 +568,7 @@ jobs:
             );
           }
 
-          // -------------------------------------------------
           // DUPLICATE FOLDER HANDLING
-          // -------------------------------------------------
 
           const folderOccurrences = new Map();
 
@@ -639,9 +608,7 @@ jobs:
             );
           }
 
-          // -------------------------------------------------
           // DETERMINE REQUIRED SOURCE FILES
-          // -------------------------------------------------
 
           const requiredSources = new Set();
 
@@ -659,8 +626,8 @@ jobs:
             requiredSources.add(filename);
           }
 
-          // Read and validate all required source files
-          // before changing any village folder.
+          // READ REQUIRED SOURCES BEFORE CHANGING VILLAGE FOLDERS
+
           const sources = new Map();
 
           for (const filename of requiredSources) {
@@ -676,52 +643,95 @@ jobs:
             );
           }
 
-          // -------------------------------------------------
           // VALIDATE ROOT APPS.JSON
-          // -------------------------------------------------
+          // Application entries require unique IDs.
+          // Video entries do not require IDs.
 
           let rootApps = null;
+          let rootApplicationEntries = [];
+          let rootVideoEntries = [];
 
-          if (
-            appsMode === "merge" ||
-            appsMode === "full"
-          ) {
+          if (appsMode === "merge" || appsMode === "full") {
             rootApps = readJSON("apps.json");
 
             if (!Array.isArray(rootApps)) {
-              fail(
-                "Root apps.json must contain a JSON array."
-              );
+              fail("Root apps.json must contain a JSON array.");
             }
 
             const rootIds = new Set();
-            const rootUrls = new Set();
+            const rootVideoUrls = new Set();
+            let videosStarted = false;
 
-            for (const app of rootApps) {
+            for (let index = 0; index < rootApps.length; index++) {
+              const entry = rootApps[index];
+
               if (
-                !app ||
-                typeof app !== "object" ||
-                Array.isArray(app)
+                !entry ||
+                typeof entry !== "object" ||
+                Array.isArray(entry)
               ) {
                 fail(
-                  "Root apps.json contains an invalid application entry."
+                  `Invalid entry at position ${index + 1} in root apps.json.`
+                );
+              }
+
+              if (entry.type === "video") {
+                videosStarted = true;
+
+                if (
+                  typeof entry.title !== "string" ||
+                  !entry.title.trim()
+                ) {
+                  fail(
+                    `Video entry ${index + 1} in root apps.json requires a title.`
+                  );
+                }
+
+                if (
+                  typeof entry.youtube !== "string" ||
+                  !/^https?:\/\//i.test(entry.youtube.trim())
+                ) {
+                  fail(
+                    `Video entry "${entry.title}" requires a valid HTTP(S) youtube URL.`
+                  );
+                }
+
+                const videoUrl = entry.youtube
+                  .trim()
+                  .replace(/\/+$/, "")
+                  .toLowerCase();
+
+                if (rootVideoUrls.has(videoUrl)) {
+                  fail(
+                    `Duplicate video URL in root apps.json: ${entry.youtube}`
+                  );
+                }
+
+                rootVideoUrls.add(videoUrl);
+                rootVideoEntries.push(entry);
+                continue;
+              }
+
+              if (videosStarted) {
+                fail(
+                  'All type="video" entries must appear after application entries in root apps.json.'
                 );
               }
 
               if (
-                typeof app.id !== "string" &&
-                typeof app.id !== "number"
+                typeof entry.id !== "string" &&
+                typeof entry.id !== "number"
               ) {
                 fail(
-                  "Every root application must have an id."
+                  `Application entry ${index + 1} in root apps.json must have an id.`
                 );
               }
 
-              const id = String(app.id).trim();
+              const id = String(entry.id).trim();
 
               if (!id) {
                 fail(
-                  "Root apps.json contains an empty application id."
+                  `Application entry ${index + 1} in root apps.json has an empty id.`
                 );
               }
 
@@ -734,21 +744,11 @@ jobs:
               }
 
               rootIds.add(normalizedId);
-
-              if (
-                typeof app.url === "string" &&
-                app.url.trim()
-              ) {
-                rootUrls.add(
-                  app.url.trim().replace(/\/+$/, "").toLowerCase()
-                );
-              }
+              rootApplicationEntries.push(entry);
             }
           }
 
-          // -------------------------------------------------
           // PREPARE PROTECTION TARGETS
-          // -------------------------------------------------
 
           const villageTargets = new Set();
           const rootTargets = new Set();
@@ -760,11 +760,10 @@ jobs:
           let generatedCount = 0;
           let mergedVillageCount = 0;
           let addedAppCount = 0;
+          let addedVideoCount = 0;
           let changedFileCount = 0;
 
-          // -------------------------------------------------
-          // PROCESS ONLY SELECTED VILLAGES
-          // -------------------------------------------------
+          // PROCESS SELECTED VILLAGES
 
           console.log("========================================");
           console.log("VIDHWAAN VILLAGE APP PROCESSING");
@@ -773,6 +772,7 @@ jobs:
           console.log(`Database records: ${villages.length}`);
           console.log(`Selected villages: ${villageJobs.length}`);
           console.log(`Apps mode: ${appsMode}`);
+
           console.log(
             `Selective files: ${selectiveFiles.length ? selectiveFiles.join(", ") : "(none)"}`
           );
@@ -790,9 +790,7 @@ jobs:
             const villageTargetsBefore =
               villageTargets.size;
 
-            // -----------------------------------------------
             // MODE A: FULL REGENERATION
-            // -----------------------------------------------
 
             if (appsMode === "full") {
               const outputs = {
@@ -857,16 +855,13 @@ jobs:
                 }
 
                 villageTargets.add(relative);
-
                 verifyRegularFile(absolute);
               }
 
               generatedCount++;
             }
 
-            // -----------------------------------------------
-            // MODE B: ADD-ONLY APP MERGE
-            // -----------------------------------------------
+            // MODE B: ADD-ONLY APP AND VIDEO MERGE
 
             if (appsMode === "merge") {
               const villageAppsPath =
@@ -905,65 +900,133 @@ jobs:
 
               const existingIds = new Set();
               const existingUrls = new Set();
+              const existingVideoUrls = new Set();
 
-              for (const app of existingApps) {
+              const existingApplications = [];
+              const existingVideos = [];
+
+              let existingVideosStarted = false;
+
+              for (
+                let index = 0;
+                index < existingApps.length;
+                index++
+              ) {
+                const entry = existingApps[index];
+
                 if (
-                  !app ||
-                  typeof app !== "object" ||
-                  Array.isArray(app)
+                  !entry ||
+                  typeof entry !== "object" ||
+                  Array.isArray(entry)
                 ) {
                   fail(
-                    `Invalid existing app entry in ${villageAppsPath}`
+                    `Invalid entry at position ${index + 1} in ${villageAppsPath}`
+                  );
+                }
+
+                if (entry.type === "video") {
+                  existingVideosStarted = true;
+
+                  if (
+                    typeof entry.title !== "string" ||
+                    !entry.title.trim()
+                  ) {
+                    fail(
+                      `Video entry ${index + 1} in ${villageAppsPath} requires a title.`
+                    );
+                  }
+
+                  if (
+                    typeof entry.youtube !== "string" ||
+                    !/^https?:\/\//i.test(entry.youtube.trim())
+                  ) {
+                    fail(
+                      `Video entry "${entry.title}" in ${villageAppsPath} requires a valid HTTP(S) youtube URL.`
+                    );
+                  }
+
+                  const videoUrl = entry.youtube
+                    .trim()
+                    .replace(/\/+$/, "")
+                    .toLowerCase();
+
+                  existingVideoUrls.add(videoUrl);
+                  existingVideos.push(entry);
+                  continue;
+                }
+
+                if (existingVideosStarted) {
+                  fail(
+                    `Application entries must appear before videos in ${villageAppsPath}.`
                   );
                 }
 
                 if (
-                  typeof app.id !== "string" &&
-                  typeof app.id !== "number"
+                  typeof entry.id !== "string" &&
+                  typeof entry.id !== "number"
                 ) {
                   fail(
-                    `Existing app entry has no valid id in ${villageAppsPath}`
+                    `Existing application entry ${index + 1} has no valid id in ${villageAppsPath}`
                   );
                 }
 
-                const id = String(app.id).trim();
+                const id = String(entry.id).trim();
 
                 if (!id) {
                   fail(
-                    `Existing app entry has an empty id in ${villageAppsPath}`
+                    `Existing application entry ${index + 1} has an empty id in ${villageAppsPath}`
                   );
                 }
 
-                existingIds.add(id.toLowerCase());
+                const normalizedId = id.toLowerCase();
+
+                if (existingIds.has(normalizedId)) {
+                  fail(
+                    `Duplicate application ID in ${villageAppsPath}: ${id}`
+                  );
+                }
+
+                existingIds.add(normalizedId);
+                existingApplications.push(entry);
 
                 if (
-                  typeof app.url === "string" &&
-                  app.url.trim()
+                  typeof entry.url === "string" &&
+                  entry.url.trim()
                 ) {
                   existingUrls.add(
-                    app.url.trim()
+                    entry.url
+                      .trim()
                       .replace(/\/+$/, "")
                       .toLowerCase()
                   );
                 }
               }
 
-              const mergedApps = [...existingApps];
-              let addedHere = 0;
+              const mergedApplications = [
+                ...existingApplications
+              ];
 
-              for (const app of rootApps) {
+              const mergedVideos = [
+                ...existingVideos
+              ];
+
+              let addedHere = 0;
+              let addedVideosHere = 0;
+
+              // Merge application entries by ID or URL.
+
+              for (const app of rootApplicationEntries) {
                 const id = String(app.id)
                   .trim()
                   .toLowerCase();
 
                 const url = typeof app.url === "string"
-                  ? app.url.trim()
+                  ? app.url
+                      .trim()
                       .replace(/\/+$/, "")
                       .toLowerCase()
                   : "";
 
-                // Existing ID OR existing URL means that
-                // this application is already represented.
                 if (
                   existingIds.has(id) ||
                   (url && existingUrls.has(url))
@@ -971,9 +1034,7 @@ jobs:
                   continue;
                 }
 
-                // Add the complete root entry.
-                mergedApps.push(app);
-
+                mergedApplications.push(app);
                 existingIds.add(id);
 
                 if (url) {
@@ -983,7 +1044,36 @@ jobs:
                 addedHere++;
               }
 
-              if (addedHere > 0) {
+              // Merge videos by YouTube URL.
+              // Video entries do not need application IDs.
+
+              for (const video of rootVideoEntries) {
+                const videoUrl = video.youtube
+                  .trim()
+                  .replace(/\/+$/, "")
+                  .toLowerCase();
+
+                if (existingVideoUrls.has(videoUrl)) {
+                  continue;
+                }
+
+                mergedVideos.push(video);
+                existingVideoUrls.add(videoUrl);
+                addedVideosHere++;
+              }
+
+              // Keep all videos at the end.
+
+              const mergedApps = [
+                ...mergedApplications,
+                ...mergedVideos
+              ];
+
+              if (
+                addedHere > 0 ||
+                addedVideosHere > 0 ||
+                existingVideosStarted
+              ) {
                 const output = JSON.stringify(mergedApps);
 
                 if (
@@ -997,34 +1087,48 @@ jobs:
               }
 
               villageTargets.add(villageAppsPath);
-
               verifyRegularFile(absolute);
 
-              // Confirm that all original entries remain.
               const finalApps = readJSON(
                 villageAppsPath
               );
 
               if (
                 !Array.isArray(finalApps) ||
-                finalApps.length !== existingApps.length + addedHere
+                finalApps.length !== mergedApps.length
               ) {
                 fail(
                   `Merge verification failed for ${villageAppsPath}`
                 );
               }
 
-              mergedVillageCount++;
-              addedAppCount += addedHere;
+              const finalVideoStart = finalApps.findIndex(
+                entry => entry && entry.type === "video"
+              );
+
+              if (
+                finalVideoStart !== -1 &&
+                finalApps
+                  .slice(finalVideoStart)
+                  .some(
+                    entry => !entry || entry.type !== "video"
+                  )
+              ) {
+                fail(
+                  `Video ordering verification failed for ${villageAppsPath}`
+                );
+              }
 
               console.log(
-                `MERGE: ${folder} | Added ${addedHere} | Existing ${existingApps.length}`
+                `MERGE: ${folder} | Apps added ${addedHere} | Videos added ${addedVideosHere} | Existing entries ${existingApps.length}`
               );
+
+              mergedVillageCount++;
+              addedAppCount += addedHere;
+              addedVideoCount += addedVideosHere;
             }
 
-            // -----------------------------------------------
             // MODE C: SELECTIVE FILE REPLACEMENT
-            // -----------------------------------------------
 
             for (const sourceFilename of selectiveFiles) {
               let destinationFilename = sourceFilename;
@@ -1038,9 +1142,6 @@ jobs:
                   village,
                   folder
                 );
-              } else {
-                // Other source files are copied as-is.
-                // They are not treated as village templates.
               }
 
               if (
@@ -1066,7 +1167,6 @@ jobs:
               }
 
               villageTargets.add(relative);
-
               verifyRegularFile(absolute);
 
               if (
@@ -1093,9 +1193,7 @@ jobs:
             }
           }
 
-          // -------------------------------------------------
           // VERIFY TARGETS AND WRITE MANIFESTS
-          // -------------------------------------------------
 
           const villageTargetList = [
             ...villageTargets
@@ -1136,15 +1234,14 @@ jobs:
             "utf8"
           );
 
-          // -------------------------------------------------
-          // FINAL GENERATION SUMMARY
-          // -------------------------------------------------
+          // FINAL SUMMARY
 
           console.log("----------------------------------------");
           console.log(`Selected villages: ${villageJobs.length}`);
           console.log(`Full regenerations: ${generatedCount}`);
           console.log(`Merge operations: ${mergedVillageCount}`);
           console.log(`Applications added: ${addedAppCount}`);
+          console.log(`Videos added: ${addedVideoCount}`);
           console.log(`Files changed: ${changedFileCount}`);
           console.log(`Village protection targets: ${villageTargetList.length}`);
           console.log(`Root protection targets: ${rootTargetList.length}`);
@@ -1156,10 +1253,7 @@ jobs:
 
           NODE
 
-      # =====================================================
       # 5. VERIFY PROTECTION MANIFESTS
-      # =====================================================
-
       - name: Verify Protection Manifests
         shell: bash
         run: |
@@ -1275,10 +1369,7 @@ jobs:
 
           NODE
 
-      # =====================================================
       # 6. PROTECT VILLAGE FILES
-      # =====================================================
-
       - name: Protect Selected Village Files
         shell: bash
         run: |
@@ -1289,10 +1380,7 @@ jobs:
 
           echo "Selected village files protected."
 
-      # =====================================================
       # 7. PROTECT ROOT SOURCE FILES
-      # =====================================================
-
       - name: Protect Root Source Files
         shell: bash
         run: |
@@ -1340,8 +1428,6 @@ jobs:
             }
           }
 
-          const args = manifest.files;
-
           const { spawnSync } = require("child_process");
 
           const result = spawnSync(
@@ -1349,7 +1435,7 @@ jobs:
             [
               "scripts/protect.js",
               "--files",
-              ...args
+              ...manifest.files
             ],
             {
               stdio: "inherit"
@@ -1370,10 +1456,7 @@ jobs:
 
           echo "Root source files protected."
 
-      # =====================================================
       # 8. VERIFY ALL PROTECTED OUTPUTS
-      # =====================================================
-
       - name: Verify All Protected Outputs
         shell: bash
         run: |
@@ -1455,29 +1538,22 @@ jobs:
 
           NODE
 
-      # =====================================================
       # 9. CLEANUP
-      # =====================================================
-
       - name: Cleanup Temporary Files and Protection Tools
         shell: bash
         run: |
           set -euo pipefail
 
-          # Remove temporary manifests.
           rm -f .vidhwaan-village-targets.json
           rm -f .vidhwaan-root-targets.json
 
-          # Remove protection script.
           rm -f scripts/protect.js
 
-          # Remove scripts directory only if empty.
           rmdir scripts 2>/dev/null || true
 
-          # Remove complete GitHub workflow directory.
+          # This retains your earlier requested cleanup behaviour.
           rm -rf .github
 
-          # Verify cleanup.
           test ! -e .vidhwaan-village-targets.json
           test ! -e .vidhwaan-root-targets.json
           test ! -e scripts/protect.js
@@ -1487,10 +1563,7 @@ jobs:
           echo "Protection script removed."
           echo "GitHub workflow directory removed."
 
-      # =====================================================
       # 10. SAFE COMMIT AND PUSH
-      # =====================================================
-
       - name: Commit and Push Generated Files
         shell: bash
         run: |
@@ -1500,16 +1573,9 @@ jobs:
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Stage only generated village folders and the
-          # root files that were explicitly protected.
           node <<'NODE'
-          const fs = require("fs");
           const { execFileSync } = require("child_process");
 
-          const villageFolders = new Set();
-
-          // Obtain generated/modified village folders from
-          // the Git working tree, excluding unrelated paths.
           const status = execFileSync(
             "git",
             ["status", "--porcelain", "-z"],
@@ -1545,9 +1611,7 @@ jobs:
               continue;
             }
 
-            if (
-              filename === "scripts/protect.js"
-            ) {
+            if (filename === "scripts/protect.js") {
               pathsToStage.add(filename);
               continue;
             }
@@ -1557,14 +1621,10 @@ jobs:
               continue;
             }
 
-            if (
-              filename.startsWith(".vidhwaan-")
-            ) {
+            if (filename.startsWith(".vidhwaan-")) {
               continue;
             }
 
-            // Stage files only inside village folders.
-            // Exclude hidden folders and temporary files.
             const parts = filename.split("/");
 
             if (
@@ -1588,7 +1648,6 @@ jobs:
             process.exit(0);
           }
 
-          // Use explicit paths. Never stage the entire repository.
           execFileSync(
             "git",
             ["add", "--", ...paths],
@@ -1601,7 +1660,6 @@ jobs:
 
           NODE
 
-          # Ensure no unrelated staged paths exist.
           git diff --cached --check
 
           if git diff --cached --quiet; then
@@ -1614,14 +1672,10 @@ jobs:
           git commit -m \
             "Generate and protect selected village applications"
 
-          # Fetch the latest main branch.
           git fetch origin main
 
-          # Rebase our commit onto the latest remote main.
-          # Conflicts stop the workflow; nothing is force-pushed.
           git rebase origin/main
 
-          # Normal push only. Never force-push.
           git push origin HEAD:main
 
           echo "========================================"
