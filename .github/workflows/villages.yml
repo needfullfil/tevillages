@@ -36,7 +36,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. CHECKOUT
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
@@ -44,13 +43,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
-      # 2. SETUP NODE
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      # 3. INSTALL DEPENDENCIES
       - name: Install Protection Dependencies
         run: |
           set -euo pipefail
@@ -60,7 +57,6 @@ jobs:
             html-minifier-terser \
             clean-css
 
-      # 4. GENERATE / MERGE / SELECTIVELY REPLACE FILES
       - name: Process Selected Village Applications
         shell: bash
         run: |
@@ -78,10 +74,10 @@ jobs:
           const DATABASE_FILE = "2442474946.json";
 
           const VILLAGE_TARGET_FILE =
-            ".vidhwaan-village-targets.json";
+            "vidhwaan-village-targets.json";
 
           const ROOT_TARGET_FILE =
-            ".vidhwaan-root-targets.json";
+            "vidhwaan-root-targets.json";
 
           const FULL_APP_SOURCES = [
             "template.html",
@@ -1253,7 +1249,6 @@ jobs:
 
           NODE
 
-      # 5. VERIFY PROTECTION MANIFESTS
       - name: Verify Protection Manifests
         shell: bash
         run: |
@@ -1275,11 +1270,11 @@ jobs:
           }
 
           const villageManifest = readJSON(
-            ".vidhwaan-village-targets.json"
+            "vidhwaan-village-targets.json"
           );
 
           const rootManifest = readJSON(
-            ".vidhwaan-root-targets.json"
+            "vidhwaan-root-targets.json"
           );
 
           if (
@@ -1369,18 +1364,16 @@ jobs:
 
           NODE
 
-      # 6. PROTECT VILLAGE FILES
       - name: Protect Selected Village Files
         shell: bash
         run: |
           set -euo pipefail
 
           node scripts/protect.js \
-            --targets-file .vidhwaan-village-targets.json
+            --targets-file vidhwaan-village-targets.json
 
           echo "Selected village files protected."
 
-      # 7. PROTECT ROOT SOURCE FILES
       - name: Protect Root Source Files
         shell: bash
         run: |
@@ -1391,7 +1384,7 @@ jobs:
 
           const manifest = JSON.parse(
             fs.readFileSync(
-              ".vidhwaan-root-targets.json",
+              "vidhwaan-root-targets.json",
               "utf8"
             )
           );
@@ -1456,7 +1449,6 @@ jobs:
 
           echo "Root source files protected."
 
-      # 8. VERIFY ALL PROTECTED OUTPUTS
       - name: Verify All Protected Outputs
         shell: bash
         run: |
@@ -1467,14 +1459,14 @@ jobs:
 
           const villageManifest = JSON.parse(
             fs.readFileSync(
-              ".vidhwaan-village-targets.json",
+              "vidhwaan-village-targets.json",
               "utf8"
             )
           );
 
           const rootManifest = JSON.parse(
             fs.readFileSync(
-              ".vidhwaan-root-targets.json",
+              "vidhwaan-root-targets.json",
               "utf8"
             )
           );
@@ -1538,24 +1530,23 @@ jobs:
 
           NODE
 
-      # 9. CLEANUP
       - name: Cleanup Temporary Files and Protection Tools
         shell: bash
         run: |
           set -euo pipefail
 
-          rm -f .vidhwaan-village-targets.json
-          rm -f .vidhwaan-root-targets.json
+          rm -f vidhwaan-village-targets.json
+          rm -f vidhwaan-root-targets.json
 
           rm -f scripts/protect.js
 
           rmdir scripts 2>/dev/null || true
 
-          # This retains your earlier requested cleanup behaviour.
+          # Retains the previously requested cleanup behaviour.
           rm -rf .github
 
-          test ! -e .vidhwaan-village-targets.json
-          test ! -e .vidhwaan-root-targets.json
+          test ! -e vidhwaan-village-targets.json
+          test ! -e vidhwaan-root-targets.json
           test ! -e scripts/protect.js
           test ! -d .github
 
@@ -1563,7 +1554,6 @@ jobs:
           echo "Protection script removed."
           echo "GitHub workflow directory removed."
 
-      # 10. SAFE COMMIT AND PUSH
       - name: Commit and Push Generated Files
         shell: bash
         run: |
@@ -1621,7 +1611,10 @@ jobs:
               continue;
             }
 
-            if (filename.startsWith(".vidhwaan-")) {
+            if (
+              filename === "vidhwaan-village-targets.json" ||
+              filename === "vidhwaan-root-targets.json"
+            ) {
               continue;
             }
 
