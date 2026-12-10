@@ -2,6 +2,6 @@
   "selection": [
     "s:24"
   ],
-  "apps": ["merge"],
-  "files": []
+  "apps": [],
+  "files": ["apps.json"]
 }
