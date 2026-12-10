@@ -1,1515 +1,3820 @@
 
+/* =========================================================
+   VIDHWAAN GLOBAL TECHNOLOGY PLATFORM
+   PREMIUM CORPORATE DESIGN SYSTEM
+   Version: 2.0
+========================================================= */
+
+
+/* =========================================================
+   01. DESIGN TOKENS
+========================================================= */
+
 :root {
-  color-scheme: dark;
-  --bg: #07111f;
-  --bg2: #0d1730;
-  --bg3: #172445;
-  --text: #eef4ff;
-  --muted: rgba(238,244,255,.72);
-  --blue1: #4fdcff;
-  --blue2: #4f8cff;
-  --cyan: #7defff;
-  --purple: #9d7dff;
-  --green: #5dd39e;
-  --glass: rgba(255,255,255,.055);
-  --glassBorder: rgba(255,255,255,.08);
-  --radius: 28px;
-  --shadow1: 0 4px 10px rgba(0,0,0,.10);
-  --shadow2: 0 10px 22px rgba(0,0,0,.16);
+
+  color-scheme: light;
+
+  --page: #ffffff;
+  --surface: #ffffff;
+  --surface-soft: #faf9f6;
+  --surface-muted: #f4f3ef;
+
+  --ink: #171916;
+  --ink-soft: #353832;
+  --muted: #73766f;
+  --muted-light: #92948d;
+
+  --line: #e9e8e2;
+  --line-strong: #dcdad1;
+
+  --gold: #b18a48;
+  --gold-light: #d2b77e;
+  --gold-soft: #f7f2e8;
+
+  --green: #16845b;
+  --green-soft: #eaf5ef;
+
+  --white: #ffffff;
+
+  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-heading: "Manrope", "DM Sans", sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
+
+  --shadow-card:
+    0 8px 30px rgba(25, 27, 20, .045);
+
+  --shadow-hover:
+    0 18px 48px rgba(25, 27, 20, .09);
+
+  --shadow-gold:
+    0 10px 30px rgba(177, 138, 72, .13);
+
+  --container: 1240px;
+
 }
+
+
+/* =========================================================
+   02. RESET
+========================================================= */
 
 *,
-::after,
-::before {
+*::before,
+*::after {
+
   margin: 0;
   padding: 0;
+
   box-sizing: border-box;
+
 }
+
 
 html {
+
   width: 100%;
   min-height: 100%;
-  background: #07111f;
+
+  background: var(--page);
+
   scroll-behavior: smooth;
+
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
+
   -webkit-tap-highlight-color: transparent;
+
   overflow-x: hidden;
+
+  scroll-padding-top: 90px;
+
 }
+
 
 body {
+
   width: 100%;
   min-height: 100vh;
-  background-image:
-    radial-gradient(circle at 15% 8%,rgba(79,140,255,.16),transparent 32%),
-    radial-gradient(circle at 85% 8%,rgba(125,239,255,.08),transparent 34%),
-    linear-gradient(180deg,var(--bg),var(--bg2),var(--bg3));
-  color: var(--text);
-  font-family: Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+
+  background: var(--page);
+
+  color: var(--ink);
+
+  font-family: var(--font-body);
+
+  font-size: 16px;
+
+  line-height: 1.6;
+
   text-rendering: optimizeLegibility;
+
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
   overflow-x: hidden;
-  background-color: #07111f;
+
 }
+
 
 img {
+
   display: block;
+
   max-width: 100%;
   height: auto;
-  border: none;
+
+  border: 0;
+
   user-select: none;
+
   -webkit-user-drag: none;
-  content-visibility: auto;
+
 }
 
-a,
-button {
-  font: inherit;
+
+a {
+
   color: inherit;
+
   text-decoration: none;
-  touch-action: manipulation;
+
 }
+
 
 button {
+
+  font: inherit;
+
+  color: inherit;
+
   cursor: pointer;
-  border: none;
-  outline: 0;
-  background: 0 0;
-  will-change: auto;
+
+  border: 0;
+
+  outline: none;
+
+  background: none;
+
+  touch-action: manipulation;
+
 }
 
-#app {
-  width: 100%;
-  max-width: 1320px;
-  min-height: 100vh;
-  margin-inline: auto;
-  padding: max(20px,env(safe-area-inset-top)) 16px max(110px,env(safe-area-inset-bottom));
+
+button:focus-visible,
+a:focus-visible {
+
+  outline: 3px solid rgba(177, 138, 72, .45);
+
+  outline-offset: 4px;
+
 }
 
-.appCard,
-.featuredCard,
-.heroSection,
-.notificationCard,
-.whatsappCard {
-  will-change: auto;
-  transform: translateZ(0);
-}
-
-.sectionBlock {
-  width: 100%;
-  margin: 0 auto 56px;
-}
 
 ::selection {
-  background: #4fdcff55;
-  color: #fff;
+
+  background: #e9d8b6;
+
+  color: #171916;
+
 }
+
+
+.skipLink {
+
+  position: absolute;
+
+  left: 12px;
+  top: -100px;
+
+  z-index: 10000;
+
+  padding: 12px 18px;
+
+  background: var(--ink);
+
+  color: var(--white);
+
+  border-radius: 8px;
+
+}
+
+
+.skipLink:focus {
+
+  top: 12px;
+
+}
+
+
+/* =========================================================
+   03. MAIN CONTAINER
+========================================================= */
+
+#app {
+
+  width: 100%;
+
+  max-width: var(--container);
+
+  min-height: 100vh;
+
+  margin-inline: auto;
+
+  padding:
+    0
+    30px
+    max(40px, env(safe-area-inset-bottom));
+
+}
+
+
+#mainContent {
+
+  width: 100%;
+
+}
+
+
+.sectionBlock {
+
+  width: 100%;
+
+  margin: 0 auto 94px;
+
+}
+
+
+/* =========================================================
+   04. CORPORATE HEADER
+========================================================= */
+
+.siteHeader {
+
+  position: sticky;
+
+  top: 0;
+
+  z-index: 900;
+
+  width: 100%;
+
+  background: rgba(255,255,255,.94);
+
+  border-bottom: 1px solid var(--line);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+}
+
+
+.siteHeaderInner {
+
+  width: 100%;
+
+  max-width: var(--container);
+
+  min-height: 82px;
+
+  padding: 12px 30px;
+
+  margin: auto;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 24px;
+
+}
+
+
+.brandLockup {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 13px;
+
+  min-width: 0;
+
+}
+
+
+.brandLogo {
+
+  width: 46px;
+  height: 46px;
+
+  object-fit: contain;
+
+  flex-shrink: 0;
+
+}
+
+
+.brandText {
+
+  display: flex;
+
+  flex-direction: column;
+
+  min-width: 0;
+
+}
+
+
+.brandText strong {
+
+  color: var(--ink);
+
+  font-family: var(--font-heading);
+
+  font-size: 1.15rem;
+
+  font-weight: 800;
+
+  letter-spacing: .045em;
+
+  line-height: 1.25;
+
+}
+
+
+.brandText span {
+
+  margin-top: 3px;
+
+  color: var(--muted);
+
+  font-size: .56rem;
+
+  font-weight: 700;
+
+  letter-spacing: .095em;
+
+  white-space: nowrap;
+
+}
+
+
+.headerActions {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 25px;
+
+}
+
+
+.headerStatus {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  color: var(--muted);
+
+  font-size: .66rem;
+
+  font-weight: 800;
+
+  letter-spacing: .12em;
+
+  white-space: nowrap;
+
+}
+
+
+.statusIndicator {
+
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: var(--green);
+
+  box-shadow: 0 0 0 4px var(--green-soft);
+
+}
+
+
+.headerCompanyLink {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  color: var(--ink);
+
+  font-size: .84rem;
+
+  font-weight: 700;
+
+  transition: color .2s ease;
+
+}
+
+
+.headerCompanyLink:hover {
+
+  color: var(--gold);
+
+}
+
+
+.headerCompanyLink span {
+
+  color: var(--gold);
+
+  font-size: 1.05rem;
+
+}
+
+
+/* =========================================================
+   05. HERO SECTION
+========================================================= */
 
 .heroSection {
+
+  position: relative;
+
   width: 100%;
-  display: flex;
+
+  min-height: 580px;
+
+  display: grid;
+
+  grid-template-columns: 1.18fr .82fr;
+
   align-items: center;
-  justify-content: space-between;
-  gap: 40px;
-  padding: 32px 0 56px;
+
+  gap: 65px;
+
+  padding: 94px 0 90px;
+
 }
 
-.heroLogoWrap {
-  width: 210px;
-  height: 210px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  border-radius: 36px;
-  background: linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.025));
-  border: 1px solid rgba(255,255,255,.08);
-  box-shadow: var(--shadow2);
-}
-
-.heroLogoWrap::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at top,rgba(125,239,255,.1),transparent 60%);
-}
-
-.heroLogo {
-  width: 76%;
-  height: 76%;
-  object-fit: contain;
-  position: relative;
-  z-index: 1;
-}
 
 .heroContent {
-  flex: 1;
+
   min-width: 0;
+
+  max-width: 720px;
+
 }
+
+
+.heroEyebrow {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 25px;
+
+  color: var(--gold);
+
+  font-size: .69rem;
+
+  font-weight: 800;
+
+  letter-spacing: .16em;
+
+}
+
+
+.heroEyebrowLine {
+
+  width: 32px;
+  height: 1px;
+
+  background: var(--gold);
+
+}
+
 
 .heroBadge {
+
   display: inline-flex;
+
   align-items: center;
-  justify-content: center;
-  padding: 10px 18px;
-  margin-bottom: 20px;
-  border-radius: 999px;
-  background: rgba(255,255,255,.05);
-  border: 1px solid rgba(255,255,255,.08);
-  color: var(--cyan);
-  font-size: .8rem;
+
+  padding: 8px 14px;
+
+  margin-bottom: 23px;
+
+  border: 1px solid #e9e1d1;
+
+  border-radius: 5px;
+
+  background: var(--gold-soft);
+
+  color: #86652e;
+
+  font-size: .67rem;
+
   font-weight: 800;
-  letter-spacing: .12em;
+
+  letter-spacing: .11em;
+
 }
+
 
 .heroContent h1 {
-  max-width: 850px;
-  font-size: clamp(
-    2.2rem,
-    5vw,
-    4.8rem
-  );
-  font-weight: 900;
+
+  max-width: 760px;
+
+  color: var(--ink);
+
+  font-family: var(--font-heading);
+
+  font-size: clamp(2.8rem, 5.4vw, 5rem);
+
+  font-weight: 800;
+
   line-height: 1.08;
-  letter-spacing: -.04em;
+
+  letter-spacing: -.065em;
+
 }
+
+
+.heroContent h1 span {
+
+  display: block;
+
+  margin-top: 8px;
+
+  color: var(--gold);
+
+}
+
 
 .heroText {
-  max-width: 760px;
-  margin-top: 22px;
+
+  max-width: 640px;
+
+  margin-top: 25px;
+
   color: var(--muted);
+
   font-size: 1.04rem;
-  line-height: 1.8;
+
+  line-height: 1.9;
+
 }
+
+
+.heroText strong {
+
+  color: var(--ink-soft);
+
+  font-weight: 800;
+
+}
+
+
+.heroActions {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+
+  gap: 13px;
+
+  margin-top: 34px;
+
+}
+
+
+.heroPrimaryBtn,
+.heroSecondaryBtn {
+
+  min-height: 51px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 15px;
+
+  padding: 13px 22px;
+
+  border-radius: 6px;
+
+  font-size: .87rem;
+
+  font-weight: 800;
+
+  transition:
+    transform .2s ease,
+    background .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease;
+
+}
+
+
+.heroPrimaryBtn {
+
+  background: var(--ink);
+
+  color: var(--white);
+
+  box-shadow: 0 7px 18px rgba(0,0,0,.09);
+
+}
+
+
+.heroPrimaryBtn:hover {
+
+  background: #35382f;
+
+  transform: translateY(-2px);
+
+  box-shadow: var(--shadow-hover);
+
+}
+
+
+.heroPrimaryBtn span {
+
+  color: var(--gold-light);
+
+  font-size: 1.1rem;
+
+}
+
+
+.heroSecondaryBtn {
+
+  border: 1px solid var(--line-strong);
+
+  background: var(--white);
+
+  color: var(--ink);
+
+}
+
+
+.heroSecondaryBtn:hover {
+
+  border-color: var(--gold);
+
+  color: #8d6a32;
+
+  transform: translateY(-2px);
+
+}
+
+
+.heroTrustLine {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  margin-top: 32px;
+
+  color: var(--muted-light);
+
+  font-size: .77rem;
+
+  font-weight: 600;
+
+}
+
+
+.heroTrustDot {
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: var(--gold);
+
+}
+
+
+/* =========================================================
+   06. HERO VISUAL
+========================================================= */
+
+.heroVisual {
+
+  width: 100%;
+
+  max-width: 440px;
+
+  justify-self: end;
+
+}
+
+
+.heroVisualFrame {
+
+  position: relative;
+
+  overflow: hidden;
+
+  padding: 24px;
+
+  border: 1px solid var(--line);
+
+  border-radius: var(--radius-xl);
+
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      #ffffff 0,
+      #fbfaf7 52%,
+      #f2efe8 100%
+    );
+
+  box-shadow: var(--shadow-card);
+
+}
+
+
+.heroVisualTop {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 10px;
+
+  padding-bottom: 18px;
+
+  border-bottom: 1px solid var(--line);
+
+  color: var(--muted);
+
+  font-size: .61rem;
+
+  font-weight: 800;
+
+  letter-spacing: .11em;
+
+}
+
+
+.heroVisualTop span:first-child {
+
+  color: var(--ink);
+
+}
+
+
+.heroLogoWrap {
+
+  width: 100%;
+
+  aspect-ratio: 1 / .88;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 35px;
+
+}
+
+
+.heroLogo {
+
+  width: 74%;
+
+  height: 74%;
+
+  object-fit: contain;
+
+}
+
+
+.heroVisualBottom {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  padding-top: 18px;
+
+  border-top: 1px solid var(--line);
+
+}
+
+
+.heroVisualBottom > div {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+
+}
+
+
+.heroVisualLabel {
+
+  color: var(--muted-light);
+
+  font-size: .6rem;
+
+  font-weight: 800;
+
+  letter-spacing: .1em;
+
+}
+
+
+.heroVisualBottom strong {
+
+  color: var(--ink);
+
+  font-family: var(--font-heading);
+
+  font-size: 1.4rem;
+
+  font-weight: 800;
+
+}
+
+
+.heroVisualArrow {
+
+  width: 42px;
+  height: 42px;
+
+  display: grid;
+
+  place-items: center;
+
+  border: 1px solid #e9dfcc;
+
+  border-radius: 50%;
+
+  color: var(--gold);
+
+  font-size: 1.2rem;
+
+}
+
+
+.heroVisualCaption {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 11px;
+
+  margin-top: 18px;
+
+  color: var(--muted-light);
+
+  font-size: .65rem;
+
+  font-weight: 800;
+
+  letter-spacing: .13em;
+
+}
+
+
+.heroCaptionLine {
+
+  width: 20px;
+  height: 1px;
+
+  background: var(--gold);
+
+}
+
+
+/* =========================================================
+   07. PLATFORM INTRODUCTION
+========================================================= */
+
+.platformIntro {
+
+  display: grid;
+
+  grid-template-columns: 1.05fr .95fr;
+
+  align-items: end;
+
+  gap: 70px;
+
+  padding: 45px 0;
+
+  border-top: 1px solid var(--line);
+
+  border-bottom: 1px solid var(--line);
+
+}
+
+
+.sectionEyebrow {
+
+  display: block;
+
+  margin-bottom: 13px;
+
+  color: var(--gold);
+
+  font-size: .68rem;
+
+  font-weight: 800;
+
+  letter-spacing: .14em;
+
+}
+
+
+.platformIntroHeading h2 {
+
+  max-width: 650px;
+
+  font-family: var(--font-heading);
+
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
+
+  font-weight: 800;
+
+  line-height: 1.17;
+
+  letter-spacing: -.055em;
+
+}
+
+
+.platformIntroHeading h2 span {
+
+  display: block;
+
+  color: var(--gold);
+
+}
+
+
+.platformIntroText {
+
+  max-width: 520px;
+
+  padding-bottom: 5px;
+
+  color: var(--muted);
+
+  font-size: 1rem;
+
+  line-height: 1.9;
+
+}
+
+
+/* =========================================================
+   08. SECTION HEADINGS
+========================================================= */
 
 .sectionTitleWrap {
+
   display: flex;
-  align-items: center;
+
+  align-items: flex-end;
+
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 22px;
+
+  gap: 20px;
+
+  margin-bottom: 30px;
+
 }
+
 
 .sectionTitleWrap h2 {
-  font-size: clamp(
-    1.45rem,
-    3vw,
-    1.9rem
-  );
-  font-weight: 900;
-  letter-spacing: -.03em;
+
+  color: var(--ink);
+
+  font-family: var(--font-heading);
+
+  font-size: clamp(1.8rem, 3.2vw, 2.55rem);
+
+  font-weight: 800;
+
+  line-height: 1.2;
+
+  letter-spacing: -.045em;
+
 }
+
+
+.sectionDescription {
+
+  max-width: 600px;
+
+  margin-top: 11px;
+
+  color: var(--muted);
+
+  font-size: .94rem;
+
+  line-height: 1.75;
+
+}
+
+
+.sectionIndex {
+
+  flex-shrink: 0;
+
+  padding-bottom: 5px;
+
+  color: var(--muted-light);
+
+  font-size: .65rem;
+
+  font-weight: 800;
+
+  letter-spacing: .12em;
+
+}
+
+
+/* =========================================================
+   09. FEATURED APPLICATION
+========================================================= */
+
+#featuredApp {
+
+  width: 100%;
+
+  margin-bottom: 24px;
+
+}
+
 
 .featuredCard {
+
   position: relative;
+
   display: flex;
+
   align-items: center;
-  gap: 30px;
+
+  gap: 35px;
+
   overflow: hidden;
-  padding: 30px;
-  border-radius: 30px;
-  background: linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.03));
-  border: 1px solid rgba(255,255,255,.08);
-  box-shadow: var(--shadow2);
+
+  padding: 38px;
+
+  border: 1px solid #e9e1d1;
+
+  border-radius: var(--radius-lg);
+
+  background:
+    linear-gradient(
+      120deg,
+      #faf8f2,
+      #ffffff 75%
+    );
+
+  box-shadow: var(--shadow-card);
+
+  transition:
+    transform .25s ease,
+    box-shadow .25s ease;
+
 }
+
+
+.featuredCard:hover {
+
+  transform: translateY(-3px);
+
+  box-shadow: var(--shadow-hover);
+
+}
+
 
 .featuredGlow {
+
   position: absolute;
+
   inset: 0;
+
   pointer-events: none;
-  background: radial-gradient(circle at top right,rgba(79,220,255,.09),transparent 58%);
+
+  background:
+    radial-gradient(
+      circle at 95% 5%,
+      rgba(177,138,72,.10),
+      transparent 45%
+    );
+
 }
+
 
 .featuredImageWrap {
-  width: 180px;
-  height: 180px;
+
+  width: 150px;
+  height: 150px;
+
   flex-shrink: 0;
+
   display: flex;
+
   align-items: center;
+
   justify-content: center;
-  border-radius: 24px;
-  background: rgba(255,255,255,.04);
-  border: 1px solid rgba(255,255,255,.07);
+
+  padding: 18px;
+
+  border: 1px solid var(--line);
+
+  border-radius: var(--radius-lg);
+
+  background: var(--white);
+
 }
+
 
 .featuredImageWrap img {
-  width: 78%;
-  height: 78%;
+
+  width: 100%;
+  height: 100%;
+
   object-fit: contain;
+
 }
+
 
 .featuredContent {
+
   flex: 1;
+
   min-width: 0;
+
   position: relative;
+
   z-index: 1;
+
 }
+
 
 .featuredBadge {
+
   display: inline-flex;
+
   align-items: center;
-  justify-content: center;
-  padding: 8px 16px;
-  margin-bottom: 16px;
-  border-radius: 999px;
-  background: rgba(79,220,255,.1);
-  color: var(--cyan);
-  font-size: .72rem;
+
+  padding: 7px 12px;
+
+  margin-bottom: 15px;
+
+  border-radius: 4px;
+
+  background: var(--gold-soft);
+
+  color: #896b37;
+
+  font-size: .66rem;
+
   font-weight: 800;
-  letter-spacing: .12em;
+
+  letter-spacing: .11em;
+
 }
+
 
 .featuredContent h3 {
-  font-size: clamp(
-    2rem,
-    4vw,
-    2.8rem
-  );
-  font-weight: 900;
-  line-height: 1.08;
-  margin-bottom: 14px;
+
+  margin-bottom: 12px;
+
+  color: var(--ink);
+
+  font-family: var(--font-heading);
+
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+
+  font-weight: 800;
+
+  line-height: 1.15;
+
+  letter-spacing: -.045em;
+
 }
+
 
 .featuredContent p {
+
+  max-width: 700px;
+
   color: var(--muted);
+
+  font-size: .96rem;
+
   line-height: 1.8;
-  font-size: 1rem;
+
 }
 
-@media(max-width:900px) {
-  .heroSection {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 28px;
-  }
 
-  .heroLogoWrap {
-    width: 170px;
-    height: 170px;
-  }
-
-  .featuredCard {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-
-@media(max-width:640px) {
-  #app {
-    padding: max(18px,env(safe-area-inset-top)) 14px max(105px,env(safe-area-inset-bottom));
-  }
-
-  .heroLogoWrap {
-    width: 145px;
-    height: 145px;
-  }
-
-  .heroContent h1 {
-    font-size: 2rem;
-    line-height: 1.15;
-  }
-
-  .heroText {
-    font-size: .98rem;
-    line-height: 1.7;
-  }
-
-  .featuredCard {
-    padding: 22px;
-    border-radius: 24px;
-  }
-
-  .featuredImageWrap {
-    width: 140px;
-    height: 140px;
-  }
-
-  .featuredContent h3 {
-    font-size: 1.8rem;
-  }
-}
-
-.cardButtons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 24px;
-}
-
-.launchButton,
-.openCardBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 14px 22px;
-  border-radius: 999px;
-  font-size: .95rem;
-  font-weight: 800;
-  transition: background-color .18s,color .18s,transform .12s;
-}
-
-.launchButton {
-  background: linear-gradient(135deg,var(--blue1),var(--blue2));
-  color: #fff;
-}
-
-.openCardBtn {
-  background: rgba(255,255,255,.05);
-  color: #fff;
-  border: 1px solid rgba(255,255,255,.08);
-}
-
-.launchButton:active,
-.openCardBtn:active {
-  transform: scale(.98);
-}
+/* =========================================================
+   10. APPLICATION / SERVICE GRIDS
+========================================================= */
 
 #appsGrid,
 #governmentGrid,
 #tollGrid {
+
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 255px), 1fr)
+  );
+
   gap: 18px;
+
+  align-items: stretch;
+
 }
+
 
 .appCard {
+
   position: relative;
+
+  min-width: 0;
+
+  min-height: 245px;
+
   display: flex;
+
   flex-direction: column;
+
   overflow: hidden;
-  padding: 22px;
-  border-radius: 24px;
-  background: linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.03));
-  border: 1px solid rgba(255,255,255,.08);
-  box-shadow: var(--shadow1);
+
+  padding: 25px;
+
+  border: 1px solid var(--line);
+
+  border-radius: var(--radius-md);
+
+  background: var(--surface);
+
+  box-shadow: var(--shadow-card);
+
+  transition:
+    transform .23s ease,
+    border-color .23s ease,
+    box-shadow .23s ease;
+
 }
+
+
+.appCard:hover {
+
+  transform: translateY(-5px);
+
+  border-color: #d9c8a6;
+
+  box-shadow: var(--shadow-hover);
+
+}
+
 
 .appCardGlow {
+
   position: absolute;
+
   inset: 0;
+
   pointer-events: none;
-  background: radial-gradient(circle at top right,rgba(79,220,255,.08),transparent 60%);
-}
-
-.appIcon {
-  width: 84px;
-  height: 84px;
-  margin-bottom: 20px;
-  object-fit: contain;
-}
-
-.appInfo {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.appTag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  align-self: flex-start;
-  margin-bottom: 14px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(255,255,255,.05);
-  border: 1px solid rgba(255,255,255,.08);
-  color: var(--cyan);
-  font-size: .7rem;
-  font-weight: 800;
-  letter-spacing: .12em;
-}
-
-.appInfo h3 {
-  margin-bottom: 12px;
-  font-size: 1.45rem;
-  font-weight: 900;
-  line-height: 1.18;
-}
-
-.appInfo p {
-  flex: 1;
-  color: var(--muted);
-  line-height: 1.72;
-  font-size: .95rem;
-}
-
-@media(max-width:640px) {
-  .cardButtons {
-    flex-direction: column;
-  }
-
-  .launchButton,
-  .openCardBtn {
-    width: 100%;
-  }
-}
-
-#notificationsFeed {
-  display: grid;
-  gap: 16px;
-}
-
-.notificationCard {
-  position: relative;
-  overflow: hidden;
-  padding: 22px;
-  border-radius: 24px;
-  background: linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.03));
-  border: 1px solid rgba(255,255,255,.08);
-  box-shadow: var(--shadow1);
-}
-
-.notificationGlow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at top right,rgba(79,220,255,.08),transparent 60%);
-}
-
-.notificationTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.notificationBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(79,220,255,.1);
-  color: var(--cyan);
-  font-size: .7rem;
-  font-weight: 800;
-  letter-spacing: .1em;
-}
-
-.notificationTime {
-  color: rgba(255,255,255,.55);
-  font-size: .8rem;
-  white-space: nowrap;
-}
-
-.notificationCard h3 {
-  margin-bottom: 10px;
-  font-size: 1.25rem;
-  font-weight: 900;
-  line-height: 1.25;
-}
-
-.notificationCard p {
-  color: var(--muted);
-  font-size: .95rem;
-  line-height: 1.72;
-}
-
-.whatsappSection {
-  margin: 0 auto 56px;
-}
-
-.whatsappCard {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  overflow: hidden;
-  padding: 28px;
-  border-radius: 24px;
-  background: linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.03));
-  border: 1px solid rgba(255,255,255,.08);
-  box-shadow: var(--shadow2);
-}
-
-.whatsappGlow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at top right,rgba(37,211,102,.14),transparent 65%);
-}
-
-.whatsappIcon {
-  width: 72px;
-  height: 72px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #25d366;
-}
-
-.whatsappIcon svg {
-  width: 34px;
-  height: 34px;
-}
-
-.whatsappText {
-  flex: 1;
-  min-width: 0;
-}
-
-.whatsappText h3 {
-  margin-bottom: 12px;
-  font-size: 1.5rem;
-  font-weight: 900;
-}
-
-.whatsappText p {
-  color: var(--muted);
-  line-height: 1.75;
-}
-
-.whatsappBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 14px 24px;
-  border-radius: 999px;
-  background: linear-gradient(135deg,#25d366,#1db954);
-  color: #fff;
-  font-weight: 800;
-}
-
-#footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 0 34px;
-}
-
-.footerLogo {
-  width: 64px;
-  height: 64px;
-}
-
-#footer p {
-  color: rgba(255,255,255,.52);
-  text-align: center;
-  font-size: .92rem;
-  line-height: 1.6;
-}
-
-#installBtn {
-  position: fixed;
-  right: 16px;
-  bottom: max(16px,env(safe-area-inset-bottom));
-  z-index: 999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 50px;
-  padding: 14px 22px;
-  border: none;
-  border-radius: 999px;
-  background: linear-gradient(135deg,var(--blue1),var(--blue2));
-  color: #fff;
-  font-weight: 800;
-  box-shadow: var(--shadow2);
-  opacity: 0;
-  visibility: hidden;
-  transform: translate3d(0,16px,0);
-  transition: opacity .18s,transform .18s,visibility .18s;
-}
-
-#installBtn.showInstall {
-  opacity: 1;
-  visibility: visible;
-  transform: translate3d(0,0,0);
-}
-
-@media (max-width:900px) {
-  .heroSection {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 28px;
-    padding: 24px 0 48px;
-  }
-
-  .featuredCard {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
-  }
-
-  .whatsappCard {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-@media (max-width:640px) {
-  .sectionBlock {
-    margin-bottom: 40px;
-  }
-
-  .heroLogoWrap {
-    width: 145px;
-    height: 145px;
-    border-radius: 24px;
-  }
-
-  .heroContent h1 {
-    font-size: 2rem;
-    line-height: 1.15;
-  }
-
-  .heroText {
-    font-size: .98rem;
-    line-height: 1.7;
-  }
-
-  .appCard,
-  .featuredCard,
-  .notificationCard,
-  .whatsappCard {
-    padding: 20px;
-    border-radius: 22px;
-  }
-
-  .featuredImageWrap {
-    width: 135px;
-    height: 135px;
-  }
-
-  .featuredContent h3 {
-    font-size: 1.75rem;
-  }
-
-  .cardButtons {
-    flex-direction: column;
-  }
-
-  .launchButton,
-  .openCardBtn,
-  .whatsappBtn {
-    width: 100%;
-  }
-}
-
-@media (hover:none) {
-  a,
-  button {
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .launchButton:active,
-  .openCardBtn:active,
-  .whatsappBtn:active {
-    transform: scale(.98);
-  }
-}
-
-@media (prefers-reduced-motion:reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-.appCard,
-.featuredCard,
-.notificationCard,
-.whatsappCard {
-  backface-visibility: hidden;
-  transform: translateZ(0);
-}
-
-
-/* =========================================
-   VIDHWAAN DIGITAL OFFICE
-========================================= */
-
-.digitalOfficeSection {
-  margin-bottom: 56px;
-}
-
-.digitalOfficeCard {
-  width: 100%;
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 34px;
-  overflow: hidden;
-  padding: 36px 40px;
-  border-radius: 32px;
 
   background:
     radial-gradient(
-      circle at 12% 20%,
-      rgba(79,220,255,.16),
-      transparent 38%
-    ),
+      circle at 100% 0%,
+      rgba(177,138,72,.055),
+      transparent 55%
+    );
+
+}
+
+
+.appIcon {
+
+  position: relative;
+
+  width: 68px;
+  height: 68px;
+
+  margin-bottom: 23px;
+
+  object-fit: contain;
+
+}
+
+
+.appInfo {
+
+  position: relative;
+
+  z-index: 1;
+
+  display: flex;
+
+  flex: 1;
+
+  flex-direction: column;
+
+  min-width: 0;
+
+}
+
+
+.appTag {
+
+  display: inline-flex;
+
+  align-self: flex-start;
+
+  padding: 5px 10px;
+
+  margin-bottom: 12px;
+
+  border: 1px solid #eee8db;
+
+  border-radius: 4px;
+
+  background: #fbf8f1;
+
+  color: #957541;
+
+  font-size: .62rem;
+
+  font-weight: 800;
+
+  letter-spacing: .09em;
+
+}
+
+
+.appInfo h3 {
+
+  margin-bottom: 10px;
+
+  color: var(--ink);
+
+  font-family: var(--font-heading);
+
+  font-size: 1.22rem;
+
+  font-weight: 800;
+
+  line-height: 1.35;
+
+  letter-spacing: -.025em;
+
+}
+
+
+.appInfo p {
+
+  flex: 1;
+
+  color: var(--muted);
+
+  font-size: .9rem;
+
+  line-height: 1.75;
+
+}
+
+
+/* =========================================================
+   11. CARD BUTTONS
+========================================================= */
+
+.cardButtons {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-top: 23px;
+
+}
+
+
+.launchButton,
+.openCardBtn {
+
+  min-height: 43px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 11px 19px;
+
+  border-radius: 5px;
+
+  font-size: .82rem;
+
+  font-weight: 800;
+
+  transition:
+    transform .18s ease,
+    background .18s ease,
+    color .18s ease,
+    box-shadow .18s ease;
+
+}
+
+
+.launchButton {
+
+  background: var(--ink);
+
+  color: var(--white);
+
+}
+
+
+.launchButton:hover {
+
+  background: #373a32;
+
+  transform: translateY(-2px);
+
+  box-shadow: 0 7px 18px rgba(0,0,0,.10);
+
+}
+
+
+.openCardBtn {
+
+  background: var(--gold-soft);
+
+  color: #80612f;
+
+  border: 1px solid #eee5d4;
+
+}
+
+
+.openCardBtn:hover {
+
+  background: #efe5d2;
+
+  transform: translateY(-2px);
+
+}
+
+
+.launchButton:active,
+.openCardBtn:active {
+
+  transform: scale(.98);
+
+}
+
+
+/* =========================================================
+   12. EMERGENCY CONTACT CARDS
+========================================================= */
+
+#tollGrid .appCard {
+
+  min-height: 205px;
+
+  background: #fbfaf7;
+
+}
+
+
+#tollGrid .appTag {
+
+  color: var(--green);
+
+  background: var(--green-soft);
+
+  border-color: #dceee3;
+
+}
+
+
+#tollGrid .launchButton {
+
+  background: var(--green);
+
+}
+
+
+#tollGrid .launchButton:hover {
+
+  background: #116b49;
+
+}
+
+
+/* =========================================================
+   13. DIGITAL OFFICE
+========================================================= */
+
+.digitalOfficeSection {
+
+  margin-bottom: 95px;
+
+}
+
+
+.digitalOfficeCard {
+
+  position: relative;
+
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 38px;
+
+  overflow: hidden;
+
+  padding: 45px;
+
+  border: 1px solid #e9e1d1;
+
+  border-radius: var(--radius-xl);
+
+  background:
     radial-gradient(
-      circle at 88% 80%,
-      rgba(157,125,255,.14),
+      circle at 100% 0%,
+      rgba(210,183,126,.17),
       transparent 42%
     ),
     linear-gradient(
-      135deg,
-      rgba(79,140,255,.13),
-      rgba(255,255,255,.055)
+      115deg,
+      #faf8f2,
+      #ffffff 75%
     );
 
-  border: 1px solid rgba(125,239,255,.20);
+  box-shadow: var(--shadow-card);
 
-  box-shadow:
-    0 18px 48px rgba(0,0,0,.25),
-    0 0 0 1px rgba(79,220,255,.035);
-
-  transform: translateZ(0);
 }
 
+
 .digitalOfficeGlow {
+
   position: absolute;
+
   inset: 0;
+
   pointer-events: none;
 
   background:
-    radial-gradient(
-      circle at 25% 0%,
-      rgba(125,239,255,.13),
-      transparent 35%
-    ),
-    radial-gradient(
-      circle at 100% 100%,
-      rgba(157,125,255,.12),
-      transparent 38%
+    linear-gradient(
+      135deg,
+      transparent 45%,
+      rgba(177,138,72,.035)
     );
+
 }
 
+
 .digitalOfficeLogoWrap {
-  width: 156px;
-  height: 156px;
+
+  position: relative;
+
+  z-index: 1;
+
+  width: 145px;
+  height: 145px;
+
   flex-shrink: 0;
 
   display: flex;
-  align-items: center;
-  justify-content: center;
 
-  position: relative;
-  z-index: 1;
+  align-items: center;
+
+  justify-content: center;
 
   padding: 20px;
-  border-radius: 30px;
 
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255,255,255,.96),
-      rgba(241,247,255,.92)
-    );
+  border: 1px solid var(--line);
 
-  border: 1px solid rgba(255,255,255,.70);
+  border-radius: 25px;
 
-  box-shadow:
-    0 16px 36px rgba(0,0,0,.24),
-    0 0 34px rgba(79,220,255,.12);
+  background: var(--white);
+
+  box-shadow: var(--shadow-card);
+
 }
+
 
 .digitalOfficeLogo {
+
   width: 100%;
   height: 100%;
+
   object-fit: contain;
+
 }
+
 
 .digitalOfficeContent {
-  flex: 1;
-  min-width: 0;
+
   position: relative;
+
   z-index: 1;
+
+  flex: 1;
+
+  min-width: 0;
+
 }
+
 
 .digitalOfficeBadge {
+
   display: inline-flex;
+
   align-items: center;
-  justify-content: center;
 
-  margin-bottom: 14px;
-  padding: 8px 16px;
-  border-radius: 999px;
+  gap: 9px;
 
-  background: rgba(79,220,255,.12);
-  border: 1px solid rgba(125,239,255,.18);
-  color: var(--cyan);
+  padding: 7px 11px;
 
-  font-size: .72rem;
-  font-weight: 900;
-  letter-spacing: .14em;
+  margin-bottom: 17px;
+
+  border: 1px solid #e9e1d1;
+
+  border-radius: 4px;
+
+  background: var(--white);
+
+  color: #896b37;
+
+  font-size: .65rem;
+
+  font-weight: 800;
+
+  letter-spacing: .11em;
+
 }
+
+
+.digitalOfficeBadgeDot {
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: var(--green);
+
+}
+
 
 .digitalOfficeContent h2 {
-  max-width: 1000px;
+
   margin-bottom: 14px;
 
-  font-size: clamp(2rem,4vw,3rem);
-  font-weight: 900;
-  line-height: 1.08;
-  letter-spacing: -.035em;
+  color: var(--ink);
+
+  font-family: var(--font-heading);
+
+  font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+
+  font-weight: 800;
+
+  line-height: 1.15;
+
+  letter-spacing: -.05em;
+
 }
+
 
 .digitalOfficeDescription {
-  max-width: 850px;
+
+  max-width: 780px;
+
   color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.75;
+
+  font-size: .96rem;
+
+  line-height: 1.85;
+
 }
+
 
 .digitalOfficeContact {
-  margin-top: 16px;
-  max-width: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+
+  margin-top: 19px;
+
 }
+
+
+.digitalOfficeContactLabel {
+
+  color: var(--muted-light);
+
+  font-size: .61rem;
+
+  font-weight: 800;
+
+  letter-spacing: .12em;
+
+}
+
 
 .digitalOfficeEmail {
-  display: inline-block;
+
+  width: fit-content;
+
   max-width: 100%;
-  color: var(--cyan);
-  font-size: .95rem;
-  font-weight: 700;
-  line-height: 1.5;
+
+  color: #87652e;
+
+  font-size: .91rem;
+
+  font-weight: 800;
+
   overflow-wrap: anywhere;
+
 }
 
-.digitalOfficeActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 22px;
+
+.digitalOfficeEmail:hover {
+
+  text-decoration: underline;
+
 }
+
+
+.digitalOfficeActions {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 11px;
+
+  margin-top: 23px;
+
+}
+
 
 .digitalOfficeEmailBtn,
 .digitalOfficeWhatsappBtn {
+
+  min-height: 46px;
+
   display: inline-flex;
+
   align-items: center;
+
   justify-content: center;
 
-  min-height: 48px;
-  padding: 13px 22px;
-  border-radius: 999px;
+  gap: 11px;
 
-  font-size: .94rem;
+  padding: 12px 19px;
+
+  border-radius: 5px;
+
+  font-size: .83rem;
+
   font-weight: 800;
 
   transition:
     transform .18s ease,
     box-shadow .18s ease,
-    filter .18s ease;
+    background .18s ease;
+
 }
+
 
 .digitalOfficeEmailBtn {
-  background: linear-gradient(135deg,var(--blue1),var(--blue2));
-  color: #fff;
-  box-shadow: 0 8px 22px rgba(79,140,255,.20);
+
+  background: var(--ink);
+
+  color: var(--white);
+
 }
+
+
+.digitalOfficeEmailBtn:hover {
+
+  background: #363931;
+
+  transform: translateY(-2px);
+
+  box-shadow: var(--shadow-hover);
+
+}
+
 
 .digitalOfficeWhatsappBtn {
-  background: linear-gradient(135deg,#25d366,#1db954);
-  color: #fff;
-  box-shadow: 0 8px 22px rgba(37,211,102,.16);
+
+  background: #eaf5ef;
+
+  border: 1px solid #d6eade;
+
+  color: #147449;
+
 }
 
-.digitalOfficeEmailBtn:hover,
+
 .digitalOfficeWhatsappBtn:hover {
+
+  background: #dcefe3;
+
   transform: translateY(-2px);
-  filter: brightness(1.05);
+
 }
+
 
 .digitalOfficeEmailBtn:active,
 .digitalOfficeWhatsappBtn:active {
+
   transform: scale(.98);
+
 }
 
 
-/* =========================================
-   DIGITAL OFFICE RESPONSIVE
-========================================= */
+/* =========================================================
+   14. VILLAGE / MANDAL / DISTRICT IDS
+========================================================= */
 
-@media (max-width:900px) {
-  .digitalOfficeCard {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 26px;
-    padding: 30px;
-  }
+.digitalOfficeIds {
 
-  .digitalOfficeLogoWrap {
-    width: 140px;
-    height: 140px;
-  }
-
-  .digitalOfficeContent h2 {
-    font-size: clamp(1.85rem,6vw,2.5rem);
-  }
-}
-
-@media (max-width:640px) {
-  .digitalOfficeSection {
-    margin-bottom: 40px;
-  }
-
-  .digitalOfficeCard {
-    padding: 22px;
-    border-radius: 24px;
-    gap: 22px;
-  }
-
-  .digitalOfficeLogoWrap {
-    width: 120px;
-    height: 120px;
-    padding: 16px;
-    border-radius: 24px;
-  }
-
-  .digitalOfficeBadge {
-    margin-bottom: 12px;
-    padding: 7px 13px;
-    font-size: .66rem;
-  }
-
-  .digitalOfficeContent h2 {
-    margin-bottom: 12px;
-    font-size: 1.75rem;
-    line-height: 1.12;
-  }
-
-  .digitalOfficeDescription {
-    font-size: .94rem;
-    line-height: 1.7;
-  }
-
-  .digitalOfficeContact {
-    margin-top: 14px;
-  }
-
-  .digitalOfficeEmail {
-    font-size: .88rem;
-  }
-
-  .digitalOfficeActions {
-    flex-direction: column;
-    margin-top: 20px;
-  }
-
-  .digitalOfficeEmailBtn,
-  .digitalOfficeWhatsappBtn {
-    width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .digitalOfficeEmailBtn,
-  .digitalOfficeWhatsappBtn {
-    transition: none;
-  }
-}
-
-
-/* =========================================
-   VIDEOS
-========================================= */
-
-.videosSection {
   width: 100%;
-}
 
-#videosGrid {
-  width: 100%;
+  max-width: 500px;
+
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(320px,1fr));
-  gap: 32px;
-  align-items: start;
+
+  grid-template-columns: repeat(3, minmax(0,1fr));
+
+  gap: 9px;
+
+  margin-top: 25px;
+
 }
 
 
-/* =========================================
-   VIDEO CARD
-========================================= */
+.digitalOfficeId {
 
-.videoCard {
-  width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  position: relative;
-  overflow: hidden;
-
-  border-radius: 28px;
-
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255,255,255,0.075),
-      rgba(255,255,255,0.045)
-    );
-
-  border: 1px solid rgba(255,255,255,0.08);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 14px 36px rgba(0,0,0,0.22);
-
-  transition:
-    transform 0.24s ease,
-    border-color 0.24s ease,
-    box-shadow 0.24s ease;
-}
-
-.videoCard:hover {
-  transform: translateY(-4px);
-  border-color: rgba(125,239,255,0.20);
-  box-shadow: 0 22px 50px rgba(0,0,0,0.27);
-}
-
-
-/* =========================================
-   VIDEO PLAYER AREA
-========================================= */
-
-.videoPlayerWrap {
-  width: 100%;
-  position: relative;
-  overflow: hidden;
-  background: #000;
-}
-
-
-/* =========================================
-   NORMAL YOUTUBE VIDEO
-   16 : 9
-========================================= */
-
-.videoCardNormal
-.videoPlayerWrap {
-  aspect-ratio: 16 / 9;
-}
-
-
-/* =========================================
-   YOUTUBE SHORT
-   CONTROLLED VERTICAL HEIGHT
-========================================= */
-
-.videoCardShort {
-  max-width: 360px;
-}
-
-.videoCardShort
-.videoPlayerWrap {
-  aspect-ratio: auto;
-  height: 520px;
-}
-
-
-/* =========================================
-   VIDEO POSTER
-========================================= */
-
-.videoPoster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: #000;
-  cursor: pointer;
-  display: block;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.videoThumbnail {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-
-  transition:
-    transform 0.35s ease,
-    filter 0.35s ease;
-}
-
-.videoPoster:hover
-.videoThumbnail {
-  transform: scale(1.035);
-  filter: brightness(0.72);
-}
-
-
-/* =========================================
-   PLAY BUTTON
-========================================= */
-
-.videoPlayButton {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-
-  transform: translate(-50%,-50%);
-
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
+  min-width: 0;
 
   display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  padding: 12px;
+
+  border: 1px solid #e8e2d6;
+
+  border-radius: 7px;
+
+  background: rgba(255,255,255,.75);
+
+}
+
+
+.digitalOfficeIdLabel {
+
+  margin-bottom: 5px;
+
+  color: var(--muted-light);
+
+  font-size: .61rem;
+
+  font-weight: 800;
+
+  letter-spacing: .07em;
+
+}
+
+
+.digitalOfficeId strong {
+
+  max-width: 100%;
+
+  color: var(--ink);
+
+  font-size: .83rem;
+
+  font-weight: 800;
+
+  overflow-wrap: anywhere;
+
+}
+
+
+/* =========================================================
+   15. NOTIFICATIONS
+========================================================= */
+
+#notificationsFeed {
+
+  display: grid;
+
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 290px), 1fr)
+  );
+
+  gap: 17px;
+
+}
+
+
+.notificationCard {
+
+  position: relative;
+
+  min-width: 0;
+
+  overflow: hidden;
+
+  padding: 24px;
+
+  border: 1px solid var(--line);
+
+  border-radius: var(--radius-md);
+
+  background: var(--surface);
+
+  box-shadow: var(--shadow-card);
+
+  transition:
+    transform .22s ease,
+    border-color .22s ease,
+    box-shadow .22s ease;
+
+}
+
+
+.notificationCard[data-url]:hover {
+
+  cursor: pointer;
+
+  transform: translateY(-4px);
+
+  border-color: #d9c8a6;
+
+  box-shadow: var(--shadow-hover);
+
+}
+
+
+.notificationGlow {
+
+  position: absolute;
+
+  inset: 0;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(177,138,72,.06),
+      transparent 55%
+    );
+
+}
+
+
+.notificationTop {
+
+  position: relative;
+
+  display: flex;
+
   align-items: center;
+
+  justify-content: space-between;
+
+  gap: 12px;
+
+  margin-bottom: 16px;
+
+}
+
+
+.notificationBadge {
+
+  padding: 6px 10px;
+
+  border: 1px solid #eee5d4;
+
+  border-radius: 4px;
+
+  background: var(--gold-soft);
+
+  color: #8a6a35;
+
+  font-size: .61rem;
+
+  font-weight: 800;
+
+  letter-spacing: .09em;
+
+}
+
+
+.notificationTime {
+
+  color: var(--muted-light);
+
+  font-size: .72rem;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+
+}
+
+
+.notificationCard h3 {
+
+  position: relative;
+
+  margin-bottom: 10px;
+
+  color: var(--ink);
+
+  font-family: var(--font-heading);
+
+  font-size: 1.15rem;
+
+  font-weight: 800;
+
+  line-height: 1.4;
+
+}
+
+
+.notificationCard p {
+
+  position: relative;
+
+  color: var(--muted);
+
+  font-size: .9rem;
+
+  line-height: 1.8;
+
+}
+
+
+/* =========================================================
+   16. VIDEO GRID
+========================================================= */
+
+.videosSection {
+
+  width: 100%;
+
+}
+
+
+#videosGrid {
+
+  width: 100%;
+
+  display: grid;
+
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 320px), 1fr)
+  );
+
+  gap: 24px;
+
+  align-items: start;
+
+}
+
+
+/* =========================================================
+   17. VIDEO CARDS
+========================================================= */
+
+.videoCard {
+
+  position: relative;
+
+  width: 100%;
+
+  max-width: 720px;
+
+  min-width: 0;
+
+  margin: 0 auto;
+
+  overflow: hidden;
+
+  border: 1px solid var(--line);
+
+  border-radius: var(--radius-lg);
+
+  background: var(--white);
+
+  box-shadow: var(--shadow-card);
+
+  transition:
+    transform .23s ease,
+    box-shadow .23s ease;
+
+}
+
+
+.videoCard:hover {
+
+  transform: translateY(-4px);
+
+  box-shadow: var(--shadow-hover);
+
+}
+
+
+.videoPlayerWrap {
+
+  position: relative;
+
+  width: 100%;
+
+  overflow: hidden;
+
+  background: #171717;
+
+}
+
+
+/* NORMAL VIDEO */
+
+.videoCardNormal .videoPlayerWrap {
+
+  aspect-ratio: 16 / 9;
+
+}
+
+
+/* YOUTUBE SHORTS */
+
+.videoCardShort {
+
+  max-width: 360px;
+
+}
+
+
+.videoCardShort .videoPlayerWrap {
+
+  aspect-ratio: 9 / 16;
+
+  height: auto;
+
+  max-height: 600px;
+
+}
+
+
+/* VIDEO POSTER */
+
+.videoPoster {
+
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  overflow: hidden;
+
+  padding: 0;
+
+  background: #171717;
+
+}
+
+
+.videoThumbnail {
+
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+
+  transition:
+    transform .35s ease,
+    filter .35s ease;
+
+}
+
+
+.videoPoster:hover .videoThumbnail {
+
+  transform: scale(1.035);
+
+  filter: brightness(.76);
+
+}
+
+
+/* PLAY BUTTON */
+
+.videoPlayButton {
+
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  width: 66px;
+  height: 66px;
+
+  display: flex;
+
+  align-items: center;
+
   justify-content: center;
 
   padding-left: 4px;
-  background: rgba(0,0,0,0.78);
-  color: #fff;
 
-  font-size: 27px;
-  line-height: 1;
+  border: 1px solid rgba(255,255,255,.65);
 
-  box-shadow: 0 10px 30px rgba(0,0,0,0.38);
+  border-radius: 50%;
+
+  background: rgba(20,20,20,.76);
+
+  color: var(--white);
+
+  font-size: 24px;
+
+  transform: translate(-50%,-50%);
 
   transition:
-    transform 0.22s ease,
-    background 0.22s ease;
-}
+    transform .2s ease,
+    background .2s ease;
 
-.videoPoster:hover
-.videoPlayButton {
-  transform: translate(-50%,-50%) scale(1.08);
-  background: rgba(0,0,0,0.88);
 }
 
 
-/* =========================================
-   YOUTUBE IFRAME
-========================================= */
+.videoPoster:hover .videoPlayButton {
+
+  transform: translate(-50%,-50%) scale(1.1);
+
+  background: rgba(20,20,20,.95);
+
+}
+
+
+/* IFRAME */
 
 .videoPlayer {
+
   position: absolute;
+
   inset: 0;
+
   width: 100%;
   height: 100%;
-  border: 0;
+
   display: block;
+
+  border: 0;
+
 }
 
 
-/* =========================================
-   VIDEO CONTENT
-========================================= */
+/* VIDEO TEXT */
 
 .videoContent {
+
   padding: 21px 23px 23px;
+
 }
+
 
 .videoContent h3 {
-  margin: 0 0 9px;
-  font-size: 1.16rem;
-  line-height: 1.38;
-  font-weight: 900;
-  letter-spacing: -0.02em;
+
+  margin-bottom: 8px;
+
+  color: var(--ink);
+
+  font-family: var(--font-heading);
+
+  font-size: 1.08rem;
+
+  font-weight: 800;
+
+  line-height: 1.45;
+
 }
+
 
 .videoContent p {
-  margin: 0;
+
   color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.7;
+
+  font-size: .9rem;
+
+  line-height: 1.75;
+
 }
 
 
-/* =========================================
-   TABLET
-========================================= */
+/* =========================================================
+   18. COMPANY STATEMENT
+========================================================= */
 
-@media (max-width:900px) {
-  #videosGrid {
-    gap: 26px;
-  }
-
-  .videoCardShort {
-    max-width: 340px;
-  }
-
-  .videoCardShort
-  .videoPlayerWrap {
-    height: 500px;
-  }
-}
-
-
-/* =========================================
-   MOBILE
-========================================= */
-
-@media (max-width:700px) {
-  #videosGrid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .videoCard {
-    width: 100%;
-    max-width: 680px;
-    border-radius: 24px;
-  }
-
-  .videoCardShort {
-    max-width: 320px;
-  }
-
-  .videoCardShort
-  .videoPlayerWrap {
-    height: 460px;
-  }
-
-  .videoContent {
-    padding: 18px 20px 21px;
-  }
-
-  .videoContent h3 {
-    font-size: 1.08rem;
-  }
-
-  .videoContent p {
-    font-size: 0.93rem;
-    line-height: 1.68;
-  }
-
-  .videoPlayButton {
-    width: 64px;
-    height: 64px;
-    font-size: 25px;
-  }
-}
-
-
-/* =========================================
-   SMALL MOBILE
-========================================= */
-
-@media (max-width:420px) {
-  #videosGrid {
-    gap: 20px;
-  }
-
-  .videoCard {
-    border-radius: 21px;
-  }
-
-  .videoCardShort {
-    max-width: 300px;
-  }
-
-  .videoCardShort
-  .videoPlayerWrap {
-    height: 420px;
-  }
-
-  .videoContent {
-    padding: 16px 17px 19px;
-  }
-
-  .videoContent h3 {
-    font-size: 1.02rem;
-  }
-
-  .videoContent p {
-    font-size: 0.91rem;
-    line-height: 1.65;
-  }
-
-  .videoPlayButton {
-    width: 58px;
-    height: 58px;
-    font-size: 23px;
-  }
-}
-
-
-/* =========================================
-   VERY SMALL PHONES
-========================================= */
-
-@media (max-width:360px) {
-  .videoCardShort {
-    max-width: 280px;
-  }
-
-  .videoCardShort
-  .videoPlayerWrap {
-    height: 390px;
-  }
-}
-
-
-/* =========================================
-   VIDHWAAN DIGITAL OFFICE IDS
-========================================= */
-
-.digitalOfficeIds {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 8px;
-
-  width: 100%;
-  max-width: 480px;
-  margin: 20px 0 0;
+.companyStatement {
 
   position: relative;
-  z-index: 1;
+
+  overflow: hidden;
+
+  padding: 75px 55px;
+
+  border: 1px solid #e9e1d1;
+
+  border-radius: var(--radius-xl);
+
+  background:
+    radial-gradient(
+      circle at 95% 5%,
+      rgba(210,183,126,.19),
+      transparent 45%
+    ),
+    linear-gradient(
+      120deg,
+      #faf8f2,
+      #ffffff
+    );
+
 }
 
-.digitalOfficeId {
-  display: flex;
-  flex-direction: column;
+
+.companyStatementInner {
+
+  position: relative;
+
+  z-index: 1;
+
+  max-width: 850px;
+
+}
+
+
+.companyStatement h2 {
+
+  margin-bottom: 19px;
+
+  color: var(--ink);
+
+  font-family: var(--font-heading);
+
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+
+  font-weight: 800;
+
+  line-height: 1.16;
+
+  letter-spacing: -.055em;
+
+}
+
+
+.companyStatement h2 span {
+
+  display: block;
+
+  color: var(--gold);
+
+}
+
+
+.companyStatement p {
+
+  max-width: 700px;
+
+  color: var(--muted);
+
+  font-size: .98rem;
+
+  line-height: 1.9;
+
+}
+
+
+.companyStatementLink {
+
+  display: inline-flex;
+
   align-items: center;
+
+  gap: 14px;
+
+  margin-top: 27px;
+
+  padding-bottom: 7px;
+
+  border-bottom: 1px solid var(--gold);
+
+  color: var(--ink);
+
+  font-size: .86rem;
+
+  font-weight: 800;
+
+  transition: color .2s ease;
+
+}
+
+
+.companyStatementLink:hover {
+
+  color: var(--gold);
+
+}
+
+
+.companyStatementLink span {
+
+  color: var(--gold);
+
+}
+
+
+/* =========================================================
+   19. CORPORATE FOOTER
+========================================================= */
+
+#footer {
+
+  width: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 27px;
+
+  padding: 34px 0 20px;
+
+  border-top: 1px solid var(--line);
+
+}
+
+
+.footerMain {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 25px;
+
+}
+
+
+.footerBrand {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 13px;
+
+}
+
+
+.footerLogo {
+
+  width: 51px;
+  height: 51px;
+
+  object-fit: contain;
+
+}
+
+
+.footerBrand > span {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 3px;
+
+}
+
+
+.footerBrand strong {
+
+  color: var(--ink);
+
+  font-family: var(--font-heading);
+
+  font-size: 1.08rem;
+
+  font-weight: 800;
+
+  letter-spacing: .05em;
+
+}
+
+
+.footerBrand small {
+
+  color: var(--muted);
+
+  font-size: .55rem;
+
+  font-weight: 800;
+
+  letter-spacing: .08em;
+
+}
+
+
+.footerDescription {
+
+  max-width: 390px;
+
+  color: var(--muted);
+
+  font-size: .85rem;
+
+  line-height: 1.7;
+
+  text-align: right;
+
+}
+
+
+.footerBottom {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 20px;
+
+  padding-top: 20px;
+
+  border-top: 1px solid var(--line);
+
+}
+
+
+.footerBottom p,
+.footerBottom a {
+
+  color: var(--muted-light);
+
+  font-size: .75rem;
+
+  font-weight: 600;
+
+}
+
+
+.footerBottom a:hover {
+
+  color: var(--gold);
+
+}
+
+
+/* =========================================================
+   20. PWA INSTALL BUTTON
+========================================================= */
+
+#installBtn {
+
+  position: fixed;
+
+  right: max(22px, env(safe-area-inset-right));
+
+  bottom: max(22px, env(safe-area-inset-bottom));
+
+  z-index: 999;
+
+  min-height: 52px;
+
+  display: flex;
+
+  align-items: center;
+
   justify-content: center;
 
-  min-width: 0;
-  padding: 10px 7px;
+  gap: 9px;
 
-  border-radius: 12px;
-  background: rgba(255,255,255,.055);
-  border: 1px solid rgba(125,239,255,.18);
+  padding: 13px 22px;
 
-  text-align: center;
-}
+  border: 1px solid #292c25;
 
-.digitalOfficeIdLabel {
-  display: block;
-  margin-bottom: 5px;
+  border-radius: 6px;
 
-  color: rgba(238,244,255,.68);
-  font-size: .68rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  line-height: 1.25;
-}
+  background: var(--ink);
 
-.digitalOfficeId strong {
-  display: block;
-  max-width: 100%;
+  color: var(--white);
 
-  color: var(--cyan);
-  font-size: .82rem;
-  font-weight: 900;
-  line-height: 1.35;
+  font-size: .84rem;
 
-  overflow-wrap: anywhere;
-}
+  font-weight: 800;
 
+  box-shadow: 0 10px 30px rgba(0,0,0,.15);
 
-/* =========================================
-   DIGITAL OFFICE IDS - MOBILE
-========================================= */
+  opacity: 0;
 
-@media (max-width:640px) {
-  .digitalOfficeIds {
-    gap: 7px;
-    margin-top: 17px;
-  }
+  visibility: hidden;
 
-  .digitalOfficeId {
-    padding: 9px 5px;
-    border-radius: 10px;
-  }
+  transform: translateY(14px);
 
-  .digitalOfficeIdLabel {
-    font-size: .62rem;
-  }
+  transition:
+    opacity .22s ease,
+    transform .22s ease,
+    visibility .22s ease,
+    background .2s ease;
 
-  .digitalOfficeId strong {
-    font-size: .75rem;
-  }
 }
 
 
-/* =========================================
-   BACK BUTTON
-========================================= */
+#installBtn > span {
+
+  color: var(--gold-light);
+
+  font-size: 1.2rem;
+
+}
+
+
+#installBtn.showInstall {
+
+  opacity: 1;
+
+  visibility: visible;
+
+  transform: translateY(0);
+
+}
+
+
+#installBtn:hover {
+
+  background: #373a32;
+
+}
+
+
+/* =========================================================
+   21. BACK BUTTON
+========================================================= */
 
 .backButton {
+
   position: fixed;
-  top: max(14px,env(safe-area-inset-top));
-  left: 16px;
-  z-index: 1000;
+
+  top: max(96px, calc(env(safe-area-inset-top) + 86px));
+
+  left: 18px;
+
+  z-index: 850;
 
   width: 42px;
   height: 42px;
 
   display: flex;
+
   align-items: center;
+
   justify-content: center;
 
+  border: 1px solid var(--line);
+
   border-radius: 50%;
-  background: rgba(255,255,255,.10);
-  border: 1px solid rgba(255,255,255,.16);
 
-  color: #ffffff;
-  font-size: 25px;
-  font-weight: 600;
-  line-height: 1;
+  background: rgba(255,255,255,.96);
 
-  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  color: var(--ink);
 
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  font-size: 22px;
+
+  box-shadow: var(--shadow-card);
 
   transition:
-    background .18s ease,
-    transform .18s ease;
+    background .2s ease,
+    transform .2s ease;
 
-  -webkit-tap-highlight-color: transparent;
 }
 
-/* Keep hidden when the PWA script sets the hidden attribute. */
-.backButton[hidden] {
-  display: none !important;
-}
 
 .backButton:hover {
-  background: rgba(255,255,255,.18);
+
+  background: var(--gold-soft);
+
+  transform: translateX(-2px);
+
 }
 
-.backButton:active {
-  transform: scale(.94);
+
+.backButton[hidden] {
+
+  display: none !important;
+
 }
 
 
-/* =========================================
-   BACK BUTTON - MOBILE
-========================================= */
+/* =========================================================
+   22. TABLET RESPONSIVENESS
+========================================================= */
 
-@media (max-width:640px) {
+@media (max-width: 1000px) {
+
+  #app {
+
+    padding-inline: 25px;
+
+  }
+
+
+  .heroSection {
+
+    grid-template-columns: 1fr .75fr;
+
+    gap: 35px;
+
+    min-height: 520px;
+
+  }
+
+
+  .heroContent h1 {
+
+    font-size: clamp(2.5rem, 5vw, 4rem);
+
+  }
+
+
+  .heroVisual {
+
+    max-width: 360px;
+
+  }
+
+
+  .digitalOfficeCard {
+
+    padding: 35px;
+
+    gap: 28px;
+
+  }
+
+
+  .digitalOfficeLogoWrap {
+
+    width: 125px;
+    height: 125px;
+
+  }
+
+}
+
+
+/* =========================================================
+   23. TABLET / SMALL SCREEN
+========================================================= */
+
+@media (max-width: 760px) {
+
+  .siteHeaderInner {
+
+    min-height: 72px;
+
+    padding-inline: 20px;
+
+  }
+
+
+  .headerStatus {
+
+    display: none;
+
+  }
+
+
+  #app {
+
+    padding-inline: 22px;
+
+  }
+
+
+  .heroSection {
+
+    grid-template-columns: 1fr;
+
+    gap: 42px;
+
+    padding: 70px 0 65px;
+
+  }
+
+
+  .heroContent {
+
+    max-width: 100%;
+
+  }
+
+
+  .heroVisual {
+
+    width: 100%;
+
+    max-width: 440px;
+
+    justify-self: center;
+
+  }
+
+
+  .heroLogoWrap {
+
+    aspect-ratio: 1 / .72;
+
+  }
+
+
+  .platformIntro {
+
+    grid-template-columns: 1fr;
+
+    gap: 22px;
+
+    padding: 34px 0;
+
+  }
+
+
+  .digitalOfficeCard {
+
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 25px;
+
+    padding: 32px;
+
+  }
+
+
+  .digitalOfficeLogoWrap {
+
+    width: 112px;
+    height: 112px;
+
+    padding: 15px;
+
+  }
+
+
+  .featuredCard {
+
+    gap: 24px;
+
+    padding: 28px;
+
+  }
+
+
+  .sectionBlock {
+
+    margin-bottom: 72px;
+
+  }
+
+
+  .companyStatement {
+
+    padding: 52px 35px;
+
+  }
+
+}
+
+
+/* =========================================================
+   24. MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+
+  #app {
+
+    padding:
+      0
+      17px
+      max(35px, env(safe-area-inset-bottom));
+
+  }
+
+
+  .siteHeaderInner {
+
+    min-height: 67px;
+
+    padding: 9px 16px;
+
+    gap: 10px;
+
+  }
+
+
+  .brandLockup {
+
+    gap: 9px;
+
+  }
+
+
+  .brandLogo {
+
+    width: 39px;
+    height: 39px;
+
+  }
+
+
+  .brandText strong {
+
+    font-size: .98rem;
+
+  }
+
+
+  .brandText span {
+
+    max-width: 205px;
+
+    font-size: .47rem;
+
+    letter-spacing: .065em;
+
+    white-space: normal;
+
+    line-height: 1.35;
+
+  }
+
+
+  .headerActions {
+
+    gap: 0;
+
+  }
+
+
+  .headerCompanyLink {
+
+    gap: 5px;
+
+    font-size: .72rem;
+
+    white-space: nowrap;
+
+  }
+
+
+  .heroSection {
+
+    gap: 35px;
+
+    padding: 57px 0 50px;
+
+  }
+
+
+  .heroEyebrow {
+
+    margin-bottom: 20px;
+
+    font-size: .61rem;
+
+    letter-spacing: .11em;
+
+  }
+
+
+  .heroBadge {
+
+    margin-bottom: 19px;
+
+    font-size: .6rem;
+
+  }
+
+
+  .heroContent h1 {
+
+    font-size: clamp(2.45rem, 10vw, 3.5rem);
+
+    line-height: 1.08;
+
+    letter-spacing: -.06em;
+
+  }
+
+
+  .heroText {
+
+    margin-top: 19px;
+
+    font-size: .94rem;
+
+    line-height: 1.8;
+
+  }
+
+
+  .heroActions {
+
+    align-items: stretch;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-top: 26px;
+
+  }
+
+
+  .heroPrimaryBtn,
+  .heroSecondaryBtn {
+
+    width: 100%;
+
+    min-height: 49px;
+
+  }
+
+
+  .heroTrustLine {
+
+    align-items: flex-start;
+
+    margin-top: 24px;
+
+    font-size: .72rem;
+
+  }
+
+
+  .heroVisual {
+
+    max-width: 100%;
+
+  }
+
+
+  .heroVisualFrame {
+
+    padding: 17px;
+
+    border-radius: 22px;
+
+  }
+
+
+  .heroVisualTop {
+
+    font-size: .53rem;
+
+  }
+
+
+  .heroLogoWrap {
+
+    padding: 22px;
+
+    aspect-ratio: 1 / .83;
+
+  }
+
+
+  .heroVisualBottom strong {
+
+    font-size: 1.2rem;
+
+  }
+
+
+  .platformIntro {
+
+    gap: 18px;
+
+    padding: 29px 0;
+
+  }
+
+
+  .platformIntroHeading h2 {
+
+    font-size: 2rem;
+
+  }
+
+
+  .platformIntroText {
+
+    font-size: .92rem;
+
+    line-height: 1.8;
+
+  }
+
+
+  .sectionBlock {
+
+    margin-bottom: 60px;
+
+  }
+
+
+  .sectionTitleWrap {
+
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-bottom: 23px;
+
+  }
+
+
+  .sectionTitleWrap h2 {
+
+    font-size: 1.8rem;
+
+  }
+
+
+  .sectionDescription {
+
+    font-size: .88rem;
+
+  }
+
+
+  .sectionIndex {
+
+    font-size: .58rem;
+
+  }
+
+
+  #appsGrid,
+  #governmentGrid,
+  #tollGrid {
+
+    grid-template-columns: 1fr;
+
+    gap: 13px;
+
+  }
+
+
+  .appCard {
+
+    min-height: 0;
+
+    padding: 22px;
+
+    border-radius: 15px;
+
+  }
+
+
+  .appIcon {
+
+    width: 61px;
+    height: 61px;
+
+    margin-bottom: 17px;
+
+  }
+
+
+  .appInfo h3 {
+
+    font-size: 1.15rem;
+
+  }
+
+
+  .appInfo p {
+
+    font-size: .88rem;
+
+  }
+
+
+  .cardButtons {
+
+    flex-direction: column;
+
+    gap: 9px;
+
+    margin-top: 19px;
+
+  }
+
+
+  .launchButton,
+  .openCardBtn {
+
+    width: 100%;
+
+    min-height: 46px;
+
+  }
+
+
+  .featuredCard {
+
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 20px;
+
+    padding: 22px;
+
+    border-radius: 18px;
+
+  }
+
+
+  .featuredImageWrap {
+
+    width: 100px;
+    height: 100px;
+
+    padding: 12px;
+
+  }
+
+
+  .featuredContent h3 {
+
+    font-size: 1.7rem;
+
+  }
+
+
+  .featuredContent p {
+
+    font-size: .9rem;
+
+  }
+
+
+  .digitalOfficeSection {
+
+    margin-bottom: 62px;
+
+  }
+
+
+  .digitalOfficeCard {
+
+    gap: 22px;
+
+    padding: 23px;
+
+    border-radius: 20px;
+
+  }
+
+
+  .digitalOfficeLogoWrap {
+
+    width: 100px;
+    height: 100px;
+
+    padding: 14px;
+
+    border-radius: 18px;
+
+  }
+
+
+  .digitalOfficeBadge {
+
+    margin-bottom: 13px;
+
+    font-size: .59rem;
+
+  }
+
+
+  .digitalOfficeContent h2 {
+
+    font-size: 1.75rem;
+
+  }
+
+
+  .digitalOfficeDescription {
+
+    font-size: .89rem;
+
+    line-height: 1.8;
+
+  }
+
+
+  .digitalOfficeEmail {
+
+    font-size: .82rem;
+
+  }
+
+
+  .digitalOfficeActions {
+
+    flex-direction: column;
+
+    gap: 9px;
+
+  }
+
+
+  .digitalOfficeEmailBtn,
+  .digitalOfficeWhatsappBtn {
+
+    width: 100%;
+
+  }
+
+
+  .digitalOfficeIds {
+
+    grid-template-columns: repeat(3, minmax(0,1fr));
+
+    gap: 6px;
+
+    margin-top: 19px;
+
+  }
+
+
+  .digitalOfficeId {
+
+    padding: 9px 6px;
+
+  }
+
+
+  .digitalOfficeIdLabel {
+
+    font-size: .53rem;
+
+  }
+
+
+  .digitalOfficeId strong {
+
+    font-size: .69rem;
+
+  }
+
+
+  #notificationsFeed {
+
+    grid-template-columns: 1fr;
+
+    gap: 12px;
+
+  }
+
+
+  .notificationCard {
+
+    padding: 21px;
+
+    border-radius: 15px;
+
+  }
+
+
+  .notificationCard h3 {
+
+    font-size: 1.05rem;
+
+  }
+
+
+  .notificationCard p {
+
+    font-size: .87rem;
+
+  }
+
+
+  #videosGrid {
+
+    grid-template-columns: 1fr;
+
+    gap: 19px;
+
+  }
+
+
+  .videoCard {
+
+    border-radius: 17px;
+
+  }
+
+
+  .videoCardShort {
+
+    max-width: 330px;
+
+  }
+
+
+  .videoCardShort .videoPlayerWrap {
+
+    max-height: 540px;
+
+  }
+
+
+  .videoContent {
+
+    padding: 17px;
+
+  }
+
+
+  .videoContent h3 {
+
+    font-size: 1rem;
+
+  }
+
+
+  .videoContent p {
+
+    font-size: .86rem;
+
+  }
+
+
+  .companyStatement {
+
+    padding: 37px 24px;
+
+    border-radius: 20px;
+
+  }
+
+
+  .companyStatement h2 {
+
+    font-size: 2.05rem;
+
+  }
+
+
+  .companyStatement p {
+
+    font-size: .9rem;
+
+  }
+
+
+  .footerMain {
+
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 17px;
+
+  }
+
+
+  .footerDescription {
+
+    text-align: left;
+
+    font-size: .82rem;
+
+  }
+
+
+  .footerBottom {
+
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 9px;
+
+  }
+
+
+  .footerBottom p,
+  .footerBottom a {
+
+    font-size: .7rem;
+
+  }
+
+
+  #installBtn {
+
+    right: 15px;
+
+    bottom: max(15px, env(safe-area-inset-bottom));
+
+    min-height: 48px;
+
+    padding: 12px 18px;
+
+  }
+
+
   .backButton {
-    top: max(12px,env(safe-area-inset-top));
+
+    top: max(78px, calc(env(safe-area-inset-top) + 70px));
+
     left: 12px;
 
-    width: 38px;
-    height: 38px;
+    width: 37px;
+    height: 37px;
 
-    font-size: 23px;
+    font-size: 20px;
+
   }
+
 }
 
 
-/* =========================================
-   REDUCED MOTION - ADDED CONTROLS
-========================================= */
+/* =========================================================
+   25. SMALL MOBILE
+========================================================= */
 
-@media (prefers-reduced-motion:reduce) {
-  .backButton {
-    transition: none;
+@media (max-width: 380px) {
+
+  #app {
+
+    padding-inline: 13px;
+
   }
+
+
+  .siteHeaderInner {
+
+    padding-inline: 12px;
+
+  }
+
+
+  .brandText span {
+
+    max-width: 170px;
+
+    font-size: .43rem;
+
+  }
+
+
+  .headerCompanyLink {
+
+    font-size: .66rem;
+
+  }
+
+
+  .heroContent h1 {
+
+    font-size: 2.35rem;
+
+  }
+
+
+  .sectionTitleWrap h2 {
+
+    font-size: 1.65rem;
+
+  }
+
+
+  .digitalOfficeCard {
+
+    padding: 19px;
+
+  }
+
+
+  .digitalOfficeIds {
+
+    gap: 4px;
+
+  }
+
+
+  .digitalOfficeId {
+
+    padding: 8px 4px;
+
+  }
+
+
+  .digitalOfficeIdLabel {
+
+    font-size: .49rem;
+
+  }
+
+
+  .digitalOfficeId strong {
+
+    font-size: .64rem;
+
+  }
+
+
+  .companyStatement {
+
+    padding: 31px 20px;
+
+  }
+
+
+  .companyStatement h2 {
+
+    font-size: 1.8rem;
+
+  }
+
 }
+
+
+/* =========================================================
+   26. ACCESSIBILITY AND REDUCED MOTION
+========================================================= */
+
+@media (hover: none) {
+
+  .appCard:hover,
+  .featuredCard:hover,
+  .videoCard:hover,
+  .notificationCard[data-url]:hover {
+
+    transform: none;
+
+  }
+
+
+  .launchButton:active,
+  .openCardBtn:active,
+  .heroPrimaryBtn:active,
+  .heroSecondaryBtn:active {
+
+    transform: scale(.98);
+
+  }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+  html {
+
+    scroll-behavior: auto;
+
+  }
+
+
+  *,
+  *::before,
+  *::after {
+
+    animation-duration: .01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    transition-duration: .01ms !important;
+
+    scroll-behavior: auto !important;
+
+  }
+
+}
+
+
+/* =========================================================
+   27. HIGH CONTRAST / SAFETY
+========================================================= */
+
+@media (prefers-contrast: more) {
+
+  :root {
+
+    --muted: #55584f;
+
+    --muted-light: #66685f;
+
+    --line: #d0cec5;
+
+  }
+
+}
+
+
+/* =========================================================
+   END OF VIDHWAAN CORPORATE DESIGN SYSTEM
+========================================================= */

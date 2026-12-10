@@ -1,7 +1,11 @@
 {
   "selection": [
-    "s:24"
+    "i:902"
   ],
   "apps": [],
-  "files": ["apps.json"]
+  "files": [
+    "template.html",
+    "app.js",
+    "main.css"
+  ]
 }

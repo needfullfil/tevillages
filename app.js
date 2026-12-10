@@ -1,14 +1,14 @@
 
-/* =========================================
-   AP DIGITAL UNIVERSE
+/* =========================================================
+   VIDHWAAN GLOBAL TECHNOLOGY PLATFORM
    APP.JS
-   FINAL PRODUCTION VERSION
-========================================= */
+   CORPORATE PRODUCTION VERSION
+========================================================= */
 
 
-/* =========================================
-   ELEMENTS
-========================================= */
+/* =========================================================
+   01. ELEMENTS
+========================================================= */
 
 const installBtn =
   document.getElementById("installBtn");
@@ -35,72 +35,326 @@ const videosGrid =
   document.getElementById("videosGrid");
 
 
-/* =========================================
-   CARD RENDERERS
-========================================= */
+/* =========================================================
+   02. SECURITY AND DATA UTILITIES
+========================================================= */
 
-const render = (() => {
+const utils = (() => {
 
-  const card = (item, buttonText) => `
-    <div class="appCard">
+  /*
+   * Escape HTML text and attributes.
+   */
 
-      <div class="appCardGlow"></div>
+  function escapeHTML(value) {
 
-      <img
-        src="${item.icon}"
-        alt="${item.name}"
-        class="appIcon"
-        loading="lazy"
-        decoding="async"
-      >
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
 
-      <div class="appInfo">
+  }
 
-        <div class="appTag">
-          ${item.category}
-        </div>
 
-        <h3>${item.name}</h3>
+  /*
+   * Validate external navigation URLs.
+   */
 
-        <p>${item.description}</p>
+  function safeURL(value) {
 
-        <div class="cardButtons">
+    const input =
+      String(value ?? "").trim();
 
-          <button
-            class="openCardBtn"
-            type="button"
-            data-url="${item.url}"
-          >
-            ${buttonText}
-          </button>
+    if (!input) {
+      return "";
+    }
 
-        </div>
+    try {
 
-      </div>
+      const url =
+        new URL(input, window.location.href);
 
-    </div>
-  `;
+      if (
+        url.protocol !== "https:" &&
+        url.protocol !== "http:"
+      ) {
+
+        return "";
+
+      }
+
+      return url.href;
+
+    }
+
+    catch {
+
+      return "";
+
+    }
+
+  }
+
+
+  /*
+   * Validate image URLs.
+   * Supports absolute HTTP(S) and safe
+   * relative paths used by the app data.
+   */
+
+  function safeImageURL(value) {
+
+    const input =
+      String(value ?? "").trim();
+
+    if (!input) {
+      return "/icons/icon-192.png";
+    }
+
+    try {
+
+      const url =
+        new URL(input, window.location.href);
+
+      if (
+        url.protocol !== "https:" &&
+        url.protocol !== "http:"
+      ) {
+
+        return "/icons/icon-192.png";
+
+      }
+
+      return url.href;
+
+    }
+
+    catch {
+
+      return "/icons/icon-192.png";
+
+    }
+
+  }
+
+
+  /*
+   * Validate telephone numbers.
+   */
+
+  function safePhone(value) {
+
+    const phone =
+      String(value ?? "").trim();
+
+    if (!phone) {
+      return "";
+    }
+
+    const cleaned =
+      phone.replace(/[^\d+*#,;]/g, "");
+
+    if (
+      !cleaned ||
+      !/^[+\d*#,;]+$/.test(cleaned)
+    ) {
+
+      return "";
+
+    }
+
+    return cleaned;
+
+  }
+
+
+  /*
+   * Return safe text.
+   */
+
+  function text(value, fallback = "") {
+
+    const result =
+      String(value ?? "").trim();
+
+    return escapeHTML(
+      result || fallback
+    );
+
+  }
+
+
+  /*
+   * Validate a YouTube video ID.
+   */
+
+  function validVideoId(value) {
+
+    return /^[a-zA-Z0-9_-]{11}$/.test(
+      String(value ?? "")
+    );
+
+  }
 
 
   return {
 
+    escapeHTML,
+    safeURL,
+    safeImageURL,
+    safePhone,
+    text,
+    validVideoId
+
+  };
+
+})();
+
+
+/* =========================================================
+   03. CARD RENDERERS
+========================================================= */
+
+const render = (() => {
+
+
+  /* -----------------------------------------
+     APPLICATION / GOVERNMENT CARD
+  ----------------------------------------- */
+
+  const card = (item, buttonText) => {
+
+    const icon =
+      utils.safeImageURL(item.icon);
+
+    const name =
+      utils.text(item.name, "Untitled");
+
+    const category =
+      utils.text(item.category, "SERVICE");
+
+    const description =
+      utils.text(item.description);
+
+    const url =
+      utils.safeURL(item.url);
+
+
+    return `
+
+      <article class="appCard">
+
+        <div class="appCardGlow"></div>
+
+        <img
+          src="${icon}"
+          alt="${name}"
+          class="appIcon"
+          loading="lazy"
+          decoding="async"
+        >
+
+        <div class="appInfo">
+
+          <div class="appTag">
+            ${category}
+          </div>
+
+          <h3>${name}</h3>
+
+          <p>${description}</p>
+
+          <div class="cardButtons">
+
+            ${
+              url
+                ? `
+                  <button
+                    class="openCardBtn"
+                    type="button"
+                    data-url="${utils.escapeHTML(url)}"
+                  >
+                    ${buttonText}
+                  </button>
+                `
+                : ""
+            }
+
+          </div>
+
+        </div>
+
+      </article>
+
+    `;
+
+  };
+
+
+  return {
+
+
+    /* -------------------------------------
+       APPLICATION
+    ------------------------------------- */
+
     app(item) {
-      return card(item, "Open App");
+
+      return card(
+        item,
+        "Open App"
+      );
+
     },
 
+
+    /* -------------------------------------
+       GOVERNMENT SERVICE
+    ------------------------------------- */
 
     government(item) {
-      return card(item, "Open Service");
+
+      return card(
+        item,
+        "Open Service"
+      );
+
     },
 
 
+    /* -------------------------------------
+       EMERGENCY / IMPORTANT NUMBER
+    ------------------------------------- */
+
     toll(item) {
+
+      const number =
+        utils.safePhone(item.number);
+
+      const icon =
+        utils.text(item.icon, "CONTACT");
+
+      const title =
+        utils.text(item.title, "Important Contact");
+
+      const description =
+        utils.text(item.description);
+
       return `
-        <div
+
+        <article
           class="appCard"
-          data-phone="${item.number}"
-          role="button"
-          tabindex="0"
+          ${
+            number
+              ? `
+                data-phone="${utils.escapeHTML(number)}"
+                role="button"
+                tabindex="0"
+                aria-label="Call ${utils.escapeHTML(number)}"
+              `
+              : ""
+          }
         >
 
           <div class="appCardGlow"></div>
@@ -108,46 +362,73 @@ const render = (() => {
           <div class="appInfo">
 
             <div class="appTag">
-              ${item.icon}
+              ${icon}
             </div>
 
-            <h3>
-              ${item.title}
-            </h3>
+            <h3>${title}</h3>
 
-            <p>
-              ${item.description}
-            </p>
+            <p>${description}</p>
 
             <div class="cardButtons">
 
-              <button
-                class="launchButton"
-                type="button"
-              >
-                📞 Call ${item.number}
-              </button>
+              ${
+                number
+                  ? `
+                    <button
+                      class="launchButton"
+                      type="button"
+                      tabindex="-1"
+                    >
+                      Call ${utils.escapeHTML(number)}
+                    </button>
+                  `
+                  : ""
+              }
 
             </div>
 
           </div>
 
-        </div>
+        </article>
+
       `;
+
     },
 
 
+    /* -------------------------------------
+       FEATURED APPLICATION
+    ------------------------------------- */
+
     featured(item) {
+
+      const icon =
+        utils.safeImageURL(item.icon);
+
+      const name =
+        utils.text(item.name, "Featured App");
+
+      const badge =
+        utils.text(item.badge, "FEATURED");
+
+      const description =
+        utils.text(item.description);
+
+      const url =
+        utils.safeURL(item.url);
+
+
       return `
-        <div class="featuredCard">
+
+        <article class="featuredCard">
 
           <div class="featuredGlow"></div>
 
           <div class="featuredImageWrap">
 
             <img
-              src="${item.icon}"
-              alt="${item.name}"
+              src="${icon}"
+              alt="${name}"
               loading="eager"
               decoding="async"
             >
@@ -157,43 +438,75 @@ const render = (() => {
           <div class="featuredContent">
 
             <div class="featuredBadge">
-              ${item.badge || "FEATURED"}
+              ${badge}
             </div>
 
-            <h3>
-              ${item.name}
-            </h3>
+            <h3>${name}</h3>
 
-            <p>
-              ${item.description}
-            </p>
+            <p>${description}</p>
 
             <div class="cardButtons">
 
-              <button
-                class="launchButton"
-                type="button"
-                data-url="${item.url}"
-              >
-                Open Experience
-              </button>
+              ${
+                url
+                  ? `
+                    <button
+                      class="launchButton"
+                      type="button"
+                      data-url="${utils.escapeHTML(url)}"
+                    >
+                      Open Experience
+                    </button>
+                  `
+                  : ""
+              }
 
             </div>
 
           </div>
 
-        </div>
+        </article>
+
       `;
+
     },
 
 
+    /* -------------------------------------
+       NOTIFICATION
+    ------------------------------------- */
+
     notification(item) {
+
+      const url =
+        utils.safeURL(item.url);
+
+      const badge =
+        utils.text(item.badge, "UPDATE");
+
+      const time =
+        utils.text(item.time, "NOW");
+
+      const title =
+        utils.text(item.title, "Announcement");
+
+      const description =
+        utils.text(item.description);
+
+
       return `
-        <div
+
+        <article
           class="notificationCard"
-          data-url="${item.url || ""}"
-          role="button"
-          tabindex="0"
+          ${
+            url
+              ? `
+                data-url="${utils.escapeHTML(url)}"
+                role="link"
+                tabindex="0"
+              `
+              : ""
+          }
         >
 
           <div class="notificationGlow"></div>
@@ -201,27 +514,29 @@ const render = (() => {
           <div class="notificationTop">
 
             <div class="notificationBadge">
-              ${item.badge || "UPDATE"}
+              ${badge}
             </div>
 
             <div class="notificationTime">
-              ${item.time || "NOW"}
+              ${time}
             </div>
 
           </div>
 
-          <h3>
-            ${item.title}
-          </h3>
+          <h3>${title}</h3>
 
-          <p>
-            ${item.description}
-          </p>
+          <p>${description}</p>
 
-        </div>
+        </article>
+
       `;
+
     },
 
+
+    /* -------------------------------------
+       YOUTUBE VIDEO / SHORT
+    ------------------------------------- */
 
     video(item) {
 
@@ -232,10 +547,6 @@ const render = (() => {
         return "";
       }
 
-
-      /*
-       * Detect YouTube video ID
-       */
 
       let videoId = "";
 
@@ -248,84 +559,96 @@ const render = (() => {
           new URL(youtubeUrl);
 
 
-        /*
-         * YouTube Shorts
-         */
-
-        if (
-          url.hostname === "www.youtube.com" ||
-          url.hostname === "youtube.com" ||
-          url.hostname === "m.youtube.com"
-        ) {
-
-          const parts =
-            url.pathname
-              .split("/")
-              .filter(Boolean);
+        const hostname =
+          url.hostname.toLowerCase();
 
 
-          if (
-            parts[0] === "shorts" &&
-            parts[1]
-          ) {
+        const validHosts = [
 
-            videoId =
-              parts[1];
+          "youtube.com",
+          "www.youtube.com",
+          "m.youtube.com",
+          "youtu.be",
+          "www.youtu.be"
 
-            isShort = true;
-
-          }
+        ];
 
 
-          /*
-           * Normal watch URL
-           */
+        if (!validHosts.includes(hostname)) {
 
-          if (
-            !videoId &&
-            url.pathname === "/watch"
-          ) {
+          console.warn(
+            "Unsupported video URL:",
+            youtubeUrl
+          );
 
-            videoId =
-              url.searchParams.get("v") || "";
-
-          }
-
-
-          /*
-           * Embed URL
-           */
-
-          if (
-            !videoId &&
-            parts[0] === "embed" &&
-            parts[1]
-          ) {
-
-            videoId =
-              parts[1];
-
-          }
+          return "";
 
         }
 
 
-        /*
-         * youtu.be URL
-         */
+        const parts =
+          url.pathname
+            .split("/")
+            .filter(Boolean);
+
+
+        /* YouTube Shorts */
+
+        if (
+          hostname.includes("youtube.com") &&
+          parts[0] === "shorts" &&
+          parts[1]
+        ) {
+
+          videoId =
+            parts[1];
+
+          isShort = true;
+
+        }
+
+
+        /* Normal YouTube watch URL */
+
+        if (
+          !videoId &&
+          hostname.includes("youtube.com") &&
+          url.pathname === "/watch"
+        ) {
+
+          videoId =
+            url.searchParams.get("v") || "";
+
+        }
+
+
+        /* YouTube embed URL */
+
+        if (
+          !videoId &&
+          hostname.includes("youtube.com") &&
+          parts[0] === "embed" &&
+          parts[1]
+        ) {
+
+          videoId =
+            parts[1];
+
+        }
+
+
+        /* Shortened youtu.be URL */
 
         if (
           !videoId &&
           (
-            url.hostname === "youtu.be" ||
-            url.hostname === "www.youtu.be"
+            hostname === "youtu.be" ||
+            hostname === "www.youtu.be"
           )
         ) {
 
           videoId =
-            url.pathname
-              .split("/")
-              .filter(Boolean)[0] || "";
+            parts[0] || "";
 
         }
 
@@ -335,17 +658,14 @@ const render = (() => {
 
         console.warn(
           "Invalid YouTube URL:",
-          youtubeUrl
+          youtubeUrl,
+          error
         );
 
         return "";
 
       }
 
-
-      /*
-       * Clean video ID
-       */
 
       videoId =
         videoId
@@ -354,13 +674,29 @@ const render = (() => {
           .trim();
 
 
-      if (!videoId) {
+      if (!utils.validVideoId(videoId)) {
+
+        console.warn(
+          "Invalid YouTube video ID:",
+          videoId
+        );
+
         return "";
+
       }
 
 
+      const title =
+        utils.text(item.title, "VIDHWAAN Video");
+
+      const description =
+        utils.text(item.description);
+
+
       /*
-       * Official privacy-enhanced YouTube embed
+       * Privacy-enhanced YouTube player.
+       * The iframe is created only after
+       * the visitor clicks the poster.
        */
 
       const embedUrl =
@@ -372,20 +708,14 @@ const render = (() => {
         "&modestbranding=1";
 
 
-      /*
-       * YouTube thumbnail
-       *
-       * We show only the thumbnail initially.
-       * The iframe is created after the user clicks.
-       */
-
       const thumbnail =
         "https://i.ytimg.com/vi/" +
         encodeURIComponent(videoId) +
-        "/maxresdefault.jpg";
+        "/hqdefault.jpg";
 
 
       return `
+
         <article
           class="videoCard ${
             isShort
@@ -401,7 +731,7 @@ const render = (() => {
             <button
               class="videoPoster"
               type="button"
-              aria-label="Play ${item.title || "video"}"
+              aria-label="Play ${title}"
             >
 
               <img
@@ -410,7 +740,6 @@ const render = (() => {
                 class="videoThumbnail"
                 loading="lazy"
                 decoding="async"
-                onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg';"
               >
 
               <span
@@ -424,15 +753,12 @@ const render = (() => {
 
           </div>
 
-
           <div class="videoContent">
 
             ${
               item.title
                 ? `
-                  <h3>
-                    ${item.title}
-                  </h3>
+                  <h3>${title}</h3>
                 `
                 : ""
             }
@@ -440,9 +766,7 @@ const render = (() => {
             ${
               item.description
                 ? `
-                  <p>
-                    ${item.description}
-                  </p>
+                  <p>${description}</p>
                 `
                 : ""
             }
@@ -450,7 +774,9 @@ const render = (() => {
           </div>
 
         </article>
+
       `;
+
     }
 
   };
@@ -458,9 +784,9 @@ const render = (() => {
 })();
 
 
-/* =========================================
-   LOAD DATA
-========================================= */
+/* =========================================================
+   04. LOAD VILLAGE APPLICATION DATA
+========================================================= */
 
 async function loadData() {
 
@@ -468,14 +794,16 @@ async function loadData() {
 
     const response =
       await fetch("apps.json", {
-        cache: "default"
+
+        cache: "no-store"
+
       });
 
 
     if (!response.ok) {
 
       throw new Error(
-        `apps.json returned ${response.status}`
+        `apps.json returned HTTP ${response.status}`
       );
 
     }
@@ -488,7 +816,7 @@ async function loadData() {
     if (!Array.isArray(data)) {
 
       throw new Error(
-        "apps.json must contain an array"
+        "Invalid apps.json format. Expected an array."
       );
 
     }
@@ -512,6 +840,21 @@ async function loadData() {
 
 
     /* -------------------------------------
+       DATA COUNTERS
+    ------------------------------------- */
+
+    let applicationCount = 0;
+
+    let governmentCount = 0;
+
+    let tollCount = 0;
+
+    let notificationCount = 0;
+
+    let videoCount = 0;
+
+
+    /* -------------------------------------
        SINGLE DATA PASS
     ------------------------------------- */
 
@@ -519,7 +862,8 @@ async function loadData() {
 
       if (
         !item ||
-        typeof item !== "object"
+        typeof item !== "object" ||
+        Array.isArray(item)
       ) {
 
         continue;
@@ -527,99 +871,91 @@ async function loadData() {
       }
 
 
-      /* -----------------------------------
-         VIDEOS
-      ----------------------------------- */
+      /* VIDEOS */
 
-      if (
-        item.type === "video"
-      ) {
+      if (item.type === "video") {
 
-        videosHtml +=
+        const html =
           render.video(item);
 
+        if (html) {
+
+          videosHtml += html;
+
+          videoCount++;
+
+        }
+
         continue;
 
       }
 
 
-      /* -----------------------------------
-         NOTIFICATIONS
-      ----------------------------------- */
+      /* NOTIFICATIONS */
 
-      if (
-        item.time !== undefined
-      ) {
+      if (item.time !== undefined) {
 
         notificationHtml +=
           render.notification(item);
 
+        notificationCount++;
+
         continue;
 
       }
 
 
-      /* -----------------------------------
-         TOLL / IMPORTANT NUMBERS
-      ----------------------------------- */
+      /* EMERGENCY / IMPORTANT NUMBERS */
 
-      if (
-        item.number !== undefined
-      ) {
+      if (item.number !== undefined) {
 
         tollHtml +=
           render.toll(item);
 
+        tollCount++;
+
         continue;
 
       }
 
 
-      /* -----------------------------------
-         APPLICATIONS
-      ----------------------------------- */
+      /* APPLICATIONS */
 
-      if (
-        item.featured !== undefined
-      ) {
+      if (item.featured !== undefined) {
 
         appsHtml +=
           render.app(item);
 
+        applicationCount++;
 
-        if (
-          item.featured === true
-        ) {
+
+        if (item.featured === true) {
 
           featuredHtml =
             render.featured(item);
 
         }
 
-
         continue;
 
       }
 
 
-      /* -----------------------------------
-         GOVERNMENT SERVICES
-      ----------------------------------- */
+      /* GOVERNMENT SERVICES */
 
       governmentHtml +=
         render.government(item);
+
+      governmentCount++;
 
     }
 
 
     /* -------------------------------------
-       RENDER ALL CONTENT
+       RENDER CONTENT
     ------------------------------------- */
 
-    if (
-      featuredApp &&
-      featuredHtml
-    ) {
+    if (featuredApp) {
 
       featuredApp.innerHTML =
         featuredHtml;
@@ -667,34 +1003,36 @@ async function loadData() {
     }
 
 
-    console.log(
-      "Village portal data loaded successfully:",
+    /* -------------------------------------
+       SUCCESS REPORT
+    ------------------------------------- */
+
+    console.info(
+      "VIDHWAAN Digital Platform loaded successfully:",
       {
+
         totalItems: data.length,
-        applications: appsGrid
-          ? appsGrid.children.length
-          : 0,
-        governmentServices: governmentGrid
-          ? governmentGrid.children.length
-          : 0,
-        tollNumbers: tollGrid
-          ? tollGrid.children.length
-          : 0,
-        notifications: notificationsFeed
-          ? notificationsFeed.children.length
-          : 0,
-        videos: videosGrid
-          ? videosGrid.children.length
-          : 0
+
+        applications: applicationCount,
+
+        governmentServices: governmentCount,
+
+        emergencyContacts: tollCount,
+
+        notifications: notificationCount,
+
+        videos: videoCount
+
       }
     );
 
   }
 
+
   catch (error) {
 
     console.error(
-      "AP Digital Universe data loading failed:",
+      "VIDHWAAN platform data loading failed:",
       error
     );
 
@@ -703,9 +1041,9 @@ async function loadData() {
 }
 
 
-/* =========================================
-   PWA INSTALL
-========================================= */
+/* =========================================================
+   05. PWA INSTALLATION
+========================================================= */
 
 let deferredPrompt = null;
 
@@ -729,13 +1067,12 @@ function isPWAInstalled() {
 }
 
 
-/* =========================================
-   BACK BUTTON
-========================================= */
+/* =========================================================
+   06. BACK BUTTON
+========================================================= */
 
 /*
- * Hide the back button when the portal
- * is running as an installed PWA.
+ * Hide the back button in installed PWA mode.
  */
 
 function updateBackButtonVisibility() {
@@ -753,8 +1090,8 @@ function updateBackButtonVisibility() {
 /*
  * Back button navigation.
  *
- * Use browser history when available.
- * Otherwise return to the Telangana
+ * Browser history is used when available.
+ * Otherwise, return to the Telangana
  * village search homepage.
  */
 
@@ -770,11 +1107,14 @@ if (backButton) {
         return;
       }
 
+
       if (window.history.length > 1) {
 
         window.history.back();
 
-      } else {
+      }
+
+      else {
 
         window.location.assign(
           "https://telangana.vidhwaan.com/"
@@ -788,14 +1128,15 @@ if (backButton) {
 }
 
 
-/*
- * Update visibility if display mode changes.
- */
+/* -----------------------------------------
+   WATCH DISPLAY MODE CHANGES
+----------------------------------------- */
 
 const standaloneMedia =
   window.matchMedia(
     "(display-mode: standalone)"
   );
+
 
 if (standaloneMedia.addEventListener) {
 
@@ -804,7 +1145,9 @@ if (standaloneMedia.addEventListener) {
     updateBackButtonVisibility
   );
 
-} else if (standaloneMedia.addListener) {
+}
+
+else if (standaloneMedia.addListener) {
 
   standaloneMedia.addListener(
     updateBackButtonVisibility
@@ -813,9 +1156,9 @@ if (standaloneMedia.addEventListener) {
 }
 
 
-/* -----------------------------------------
-   INSTALL PROMPT
------------------------------------------ */
+/* =========================================================
+   07. INSTALL PROMPT
+========================================================= */
 
 window.addEventListener(
   "beforeinstallprompt",
@@ -824,6 +1167,7 @@ window.addEventListener(
     event.preventDefault();
 
     deferredPrompt = event;
+
 
     if (
       installBtn &&
@@ -841,7 +1185,7 @@ window.addEventListener(
 
 
 /* -----------------------------------------
-   INSTALL BUTTON
+   INSTALL BUTTON CLICK
 ----------------------------------------- */
 
 if (installBtn) {
@@ -851,22 +1195,24 @@ if (installBtn) {
     async () => {
 
       if (!deferredPrompt) {
-
         return;
-
       }
+
 
       const promptEvent =
         deferredPrompt;
 
       deferredPrompt = null;
 
+
       try {
 
         await promptEvent.prompt();
 
+
         const result =
           await promptEvent.userChoice;
+
 
         if (
           result.outcome === "accepted"
@@ -883,7 +1229,7 @@ if (installBtn) {
       catch (error) {
 
         console.error(
-          "PWA installation failed:",
+          "VIDHWAAN PWA installation failed:",
           error
         );
 
@@ -896,7 +1242,7 @@ if (installBtn) {
 
 
 /* -----------------------------------------
-   APP INSTALLED
+   APP INSTALLED EVENT
 ----------------------------------------- */
 
 window.addEventListener(
@@ -904,6 +1250,7 @@ window.addEventListener(
   () => {
 
     deferredPrompt = null;
+
 
     if (installBtn) {
 
@@ -913,15 +1260,21 @@ window.addEventListener(
 
     }
 
+
     updateBackButtonVisibility();
+
+
+    console.info(
+      "VIDHWAAN application installed successfully."
+    );
 
   }
 );
 
 
-/* =========================================
-   IMAGE FALLBACK
-========================================= */
+/* =========================================================
+   08. IMAGE FALLBACK
+========================================================= */
 
 document.addEventListener(
   "error",
@@ -930,37 +1283,87 @@ document.addEventListener(
     const image =
       event.target;
 
+
     if (
-      image &&
-      image.tagName === "IMG" &&
-      !image.classList.contains("videoThumbnail") &&
-      !image.dataset.fallback
+      !image ||
+      image.tagName !== "IMG"
     ) {
 
-      image.dataset.fallback = "1";
-
-      image.src =
-        "/icons/icon-192.png";
+      return;
 
     }
+
+
+    /*
+     * Video thumbnails use their own
+     * fallback handling.
+     */
+
+    if (
+      image.classList.contains("videoThumbnail")
+    ) {
+
+      if (!image.dataset.fallback) {
+
+        image.dataset.fallback = "1";
+
+        const videoCard =
+          image.closest(".videoCard");
+
+        const videoId =
+          videoCard?.dataset.videoId;
+
+        if (videoId) {
+
+          image.src =
+            "https://i.ytimg.com/vi/" +
+            encodeURIComponent(videoId) +
+            "/hqdefault.jpg";
+
+        }
+
+      }
+
+      else {
+
+        image.style.display = "none";
+
+      }
+
+      return;
+
+    }
+
+
+    /*
+     * Prevent repeated fallback attempts.
+     */
+
+    if (image.dataset.fallback) {
+      return;
+    }
+
+
+    image.dataset.fallback = "1";
+
+    image.src =
+      "/icons/icon-192.png";
 
   },
   true
 );
 
 
-/* =========================================
-   VIDEO PLAYER
-========================================= */
+/* =========================================================
+   09. YOUTUBE VIDEO PLAYER
+========================================================= */
 
 document.addEventListener(
   "click",
   event => {
 
     const poster =
-      event.target.closest(
-        ".videoPoster"
-      );
+      event.target.closest(".videoPoster");
 
 
     if (!poster) {
@@ -969,9 +1372,7 @@ document.addEventListener(
 
 
     const card =
-      poster.closest(
-        ".videoCard"
-      );
+      poster.closest(".videoCard");
 
 
     if (!card) {
@@ -980,9 +1381,7 @@ document.addEventListener(
 
 
     const playerWrap =
-      card.querySelector(
-        ".videoPlayerWrap"
-      );
+      card.querySelector(".videoPlayerWrap");
 
 
     const videoSrc =
@@ -1000,8 +1399,51 @@ document.addEventListener(
 
 
     /*
-     * Create the official YouTube
-     * iframe only after user clicks.
+     * Prevent duplicate iframe creation.
+     */
+
+    if (
+      playerWrap.querySelector("iframe")
+    ) {
+
+      return;
+
+    }
+
+
+    /*
+     * Validate the stored embed URL.
+     */
+
+    let validatedVideoURL;
+
+    try {
+
+      validatedVideoURL =
+        new URL(videoSrc);
+
+      if (
+        validatedVideoURL.hostname !==
+        "www.youtube-nocookie.com" ||
+        !validatedVideoURL.pathname.startsWith("/embed/")
+      ) {
+
+        return;
+
+      }
+
+    }
+
+    catch {
+
+      return;
+
+    }
+
+
+    /*
+     * Create the iframe only after
+     * the visitor clicks Play.
      */
 
     const iframe =
@@ -1013,11 +1455,11 @@ document.addEventListener(
 
 
     iframe.src =
-      videoSrc;
+      validatedVideoURL.href;
 
 
     iframe.title =
-      "YouTube video";
+      "VIDHWAAN YouTube Video";
 
 
     iframe.loading =
@@ -1044,9 +1486,9 @@ document.addEventListener(
 );
 
 
-/* =========================================
-   GLOBAL CLICK HANDLER
-========================================= */
+/* =========================================================
+   10. GLOBAL NAVIGATION HANDLER
+========================================================= */
 
 document.addEventListener(
   "click",
@@ -1054,6 +1496,7 @@ document.addEventListener(
 
     const target =
       event.target;
+
 
     if (
       !target ||
@@ -1064,14 +1507,42 @@ document.addEventListener(
 
     }
 
+
+    /*
+     * Ignore clicks inside video posters.
+     */
+
+    if (
+      target.closest(".videoPoster")
+    ) {
+
+      return;
+
+    }
+
+
     const element =
       target.closest(
         "[data-url],[data-phone]"
       );
 
-    if (!element) {
 
+    if (!element) {
       return;
+    }
+
+
+    /*
+     * A nested button can be clicked
+     * inside a clickable emergency card.
+     */
+
+    if (
+      element.dataset.phone &&
+      target.closest("button")
+    ) {
+
+      /* Continue to phone navigation. */
 
     }
 
@@ -1083,12 +1554,29 @@ document.addEventListener(
 
 
     /* -------------------------------------
-       OPEN URL
+       OPEN WEBSITE / APPLICATION
     ------------------------------------- */
 
     if (url) {
 
-      window.location.assign(url);
+      const validatedURL =
+        utils.safeURL(url);
+
+      if (!validatedURL) {
+
+        console.warn(
+          "Blocked invalid navigation URL:",
+          url
+        );
+
+        return;
+
+      }
+
+
+      window.location.assign(
+        validatedURL
+      );
 
       return;
 
@@ -1096,13 +1584,27 @@ document.addEventListener(
 
 
     /* -------------------------------------
-       CALL PHONE
+       CALL TELEPHONE NUMBER
     ------------------------------------- */
 
     if (phone) {
 
+      const validatedPhone =
+        utils.safePhone(phone);
+
+      if (!validatedPhone) {
+
+        console.warn(
+          "Blocked invalid telephone number."
+        );
+
+        return;
+
+      }
+
+
       window.location.href =
-        "tel:" + phone;
+        "tel:" + validatedPhone;
 
     }
 
@@ -1110,8 +1612,98 @@ document.addEventListener(
 );
 
 
-/* =========================================
-   INITIALIZE VILLAGE PORTAL
-========================================= */
+/* =========================================================
+   11. KEYBOARD ACCESSIBILITY
+========================================================= */
+
+document.addEventListener(
+  "keydown",
+  event => {
+
+    if (
+      event.key !== "Enter" &&
+      event.key !== " "
+    ) {
+
+      return;
+
+    }
+
+
+    const element =
+      event.target;
+
+
+    if (!element || !element.matches) {
+      return;
+    }
+
+
+    /*
+     * Emergency contact cards.
+     */
+
+    if (
+      element.matches(
+        '.appCard[role="button"][data-phone]'
+      )
+    ) {
+
+      event.preventDefault();
+
+      const phone =
+        utils.safePhone(
+          element.dataset.phone
+        );
+
+      if (phone) {
+
+        window.location.href =
+          "tel:" + phone;
+
+      }
+
+      return;
+
+    }
+
+
+    /*
+     * Notifications.
+     */
+
+    if (
+      element.matches(
+        '.notificationCard[role="link"][data-url]'
+      )
+    ) {
+
+      event.preventDefault();
+
+      const url =
+        utils.safeURL(
+          element.dataset.url
+        );
+
+      if (url) {
+
+        window.location.assign(url);
+
+      }
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   12. INITIALIZE VIDHWAAN PLATFORM
+========================================================= */
 
 loadData();
+
+
+/* =========================================================
+   END OF VIDHWAAN APP.JS
+========================================================= */
